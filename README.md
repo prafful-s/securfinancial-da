@@ -106,7 +106,7 @@ Authors still need permission to browse assets and write to the import folder.
 ## Content Assistant structured content
 
 The Fragments tab reads org-level `editor.path` rows but uses only DA form-editor
-mappings within the current `/{org}/{repo}` site, for example:
+mappings within the current `/{org}/securfinancial-da` site, for example:
 
 ```text
 editor.path | /aemxsc/refdemo-da/fragments=https://da.live/form#
