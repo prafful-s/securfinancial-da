@@ -1,0 +1,217 @@
+/*
+ * Columns Account Overview: dashboard strip
+ * (balance | quick actions | card image | card actions).
+ * Values from the source securfinancial dashboard (computed styles at 1440px and 375px).
+ * Mobile/tablet: two columns (balance over quick actions | card image over card actions).
+ * Desktop: one column per authored cell.
+ */
+
+/* the strip spans the full content width like the source (no section side padding) */
+main > .section > .columns-account-overview-wrapper {
+  padding: 0;
+}
+
+.columns-account-overview {
+  margin-bottom: 40px;
+  color: var(--text-color);
+  font-family: var(--body-font-family);
+  font-size: 16px;
+  line-height: 25.6px;
+}
+
+.columns-account-overview .columns-account-overview-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+
+.columns-account-overview .columns-account-overview-row + .columns-account-overview-row {
+  margin-top: 40px;
+}
+
+.columns-account-overview .columns-account-overview-row > div {
+  min-width: 0;
+}
+
+/* balance: bold label paragraph, large amount heading */
+.columns-account-overview .columns-account-overview-balance {
+  display: flex;
+  flex-direction: column;
+}
+
+.columns-account-overview .columns-account-overview-balance p {
+  margin: 14.4px 0 4.5px;
+  font-size: inherit;
+  line-height: inherit;
+}
+
+.columns-account-overview .columns-account-overview-balance strong {
+  font-weight: 700;
+}
+
+.columns-account-overview .columns-account-overview-balance h1,
+.columns-account-overview .columns-account-overview-balance h2,
+.columns-account-overview .columns-account-overview-balance h3 {
+  align-self: flex-start;
+  margin: 15px 0 0;
+  padding: 0;
+  color: var(--text-color);
+  font-family: var(--heading-font-family);
+  font-size: 39px;
+  font-weight: 900;
+  line-height: 58.5px;
+}
+
+/* action links: vertical list of text links; the chevron comes from the global a::after */
+.columns-account-overview .columns-account-overview-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
+  padding-top: 14px;
+}
+
+.columns-account-overview .columns-account-overview-image ~ .columns-account-overview-actions {
+  gap: 23.5px;
+  padding-top: 7px;
+}
+
+.columns-account-overview .columns-account-overview-actions p,
+.columns-account-overview .columns-account-overview-actions ul,
+.columns-account-overview .columns-account-overview-actions li {
+  margin: 0;
+  line-height: 20px;
+}
+
+.columns-account-overview .columns-account-overview-actions ul {
+  display: flex;
+  flex-direction: column;
+  gap: inherit;
+  padding: 0;
+  list-style: none;
+}
+
+.columns-account-overview a.columns-account-overview-link:any-link {
+  display: inline-block;
+  border-radius: var(--brand-button-radius, 30px);
+  color: var(--link-color);
+  font-family: var(--heading-font-family);
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 20px;
+  text-decoration: none;
+}
+
+.columns-account-overview a.columns-account-overview-link:hover,
+.columns-account-overview a.columns-account-overview-link:focus {
+  color: var(--link-hover-color);
+  text-decoration: underline;
+}
+
+.columns-account-overview a.columns-account-overview-link:hover::after,
+.columns-account-overview a.columns-account-overview-link:focus::after {
+  color: var(--link-hover-color);
+}
+
+/* card image */
+.columns-account-overview .columns-account-overview-image {
+  line-height: 0;
+}
+
+.columns-account-overview .columns-account-overview-image picture,
+.columns-account-overview .columns-account-overview-image img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.columns-account-overview .columns-account-overview-image img {
+  object-fit: cover;
+}
+
+/* mobile/tablet: balance over quick actions | card image over card actions */
+.columns-account-overview .columns-account-overview-row:has(.columns-account-overview-image) {
+  grid-template-columns: minmax(0, 160fr) minmax(0, 148fr);
+  gap: 0 52px;
+  padding: 18px 0 32px 15px;
+}
+
+.columns-account-overview .columns-account-overview-row:has(.columns-account-overview-image) .columns-account-overview-balance {
+  grid-area: 1 / 1 / 3 / 2;
+}
+
+.columns-account-overview .columns-account-overview-row:has(.columns-account-overview-image) .columns-account-overview-actions {
+  grid-area: 3 / 1 / 4 / 2;
+}
+
+.columns-account-overview .columns-account-overview-row:has(.columns-account-overview-image) .columns-account-overview-image {
+  grid-area: 1 / 2 / 2 / 3;
+  padding-top: 5px;
+}
+
+.columns-account-overview .columns-account-overview-row:has(.columns-account-overview-image) .columns-account-overview-image ~ .columns-account-overview-actions {
+  grid-area: 2 / 2 / 4 / 3;
+}
+
+@media (width >= 600px) {
+  .columns-account-overview .columns-account-overview-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (width >= 900px) {
+  .columns-account-overview {
+    font-size: 18px;
+    line-height: 28.8px;
+  }
+
+  .columns-account-overview .columns-account-overview-row {
+    grid-template-columns: repeat(var(--columns-account-overview-cols, 4), minmax(0, 1fr));
+    align-items: stretch;
+  }
+
+  .columns-account-overview .columns-account-overview-balance {
+    justify-content: space-between;
+  }
+
+  .columns-account-overview .columns-account-overview-balance h1,
+  .columns-account-overview .columns-account-overview-balance h2,
+  .columns-account-overview .columns-account-overview-balance h3 {
+    margin: 0 0 10px;
+  }
+
+  .columns-account-overview .columns-account-overview-actions {
+    gap: 44px;
+    padding-top: 41px;
+  }
+
+  .columns-account-overview .columns-account-overview-image ~ .columns-account-overview-actions {
+    gap: 25px;
+    padding-top: 23px;
+  }
+
+  /* source: two halves of the strip, each holding two 256px columns 24px apart */
+  .columns-account-overview .columns-account-overview-row:has(.columns-account-overview-image) {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) 40px repeat(2, minmax(0, 1fr));
+    column-gap: 24px;
+    padding: 0 8px 0 32px;
+  }
+
+  .columns-account-overview .columns-account-overview-row:has(.columns-account-overview-image) .columns-account-overview-balance {
+    grid-area: 1 / 1 / 2 / 2;
+  }
+
+  .columns-account-overview .columns-account-overview-row:has(.columns-account-overview-image) .columns-account-overview-actions {
+    grid-area: 1 / 2 / 2 / 3;
+  }
+
+  .columns-account-overview .columns-account-overview-row:has(.columns-account-overview-image) .columns-account-overview-image {
+    grid-area: 1 / 4 / 2 / 5;
+    align-self: start;
+    padding-top: 0;
+  }
+
+  .columns-account-overview .columns-account-overview-row:has(.columns-account-overview-image) .columns-account-overview-image ~ .columns-account-overview-actions {
+    grid-area: 1 / 5 / 2 / 6;
+  }
+}

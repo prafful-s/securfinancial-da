@@ -2,23 +2,43 @@
 /* global WebImporter */
 /**
  * Parser: application-form.
- * Source: rendered AEM adaptive-form wizard (.new-account / .application-form /
- * .loan-preapproval-form block) -> form > heading-wrapper, fieldset.wizard with
- * step fieldsets (legend + field-wrapper divs), wizard-button-wrapper.
+ * Source: rendered AEM adaptive-form blocks. Multi-step wizards (.new-account /
+ * .application-form / .loan-preapproval-form) -> form > heading-wrapper, fieldset.wizard
+ * with step fieldsets (legend + field-wrapper divs), wizard-button-wrapper. Single-step
+ * service forms (.set-up-auto-save / .transfer-funds / .insurance / .add-external /
+ * .name-change-request / .child-account-application) -> form > heading-wrapper,
+ * fieldset.panel-wrapper (no Step rows), button-wrapper.
+ * set-up-auto-save and transfer-funds emit `application-form (narrow)`.
+ * Account-access forms (.sign-in / .create-account) emit `application-form (unboxed)`; the
+ * block's content after the <form> (sign-in "or" divider + Create an account link) becomes
+ * the `Footer | <rich text>` settings row, with site links made site-relative.
+ * The parser may be handed the block itself or a wrapper (section, <main>); it locates
+ * the form block inside and replaces only that block element.
  * Table (see blocks/application-form/README.md):
  *   intro (one cell)            e.g. ## New Account
  *   Step | <step name>
  *   <label> | <type, modifiers> | <options>
  *   note (one cell)             in-step help / consent paragraph
  *   Submit | Back | Next | Step label | Action | Redirect | Thank you  settings rows
- * Hidden config divs (style="display: none;") and the heading wrapper's
- * duplicate hidden <label> are dropped.
+ * Hidden config divs (style="display: none;" / [hidden], e.g. .insurance-config,
+ * .add-external-config) and the heading wrapper's duplicate hidden <label> are dropped.
  */
 
 const US_STATES = ['AL', 'AK', 'AZ', 'AR', 'CA', 'CO', 'CT', 'DE', 'FL', 'GA', 'HI', 'ID', 'IL',
   'IN', 'IA', 'KS', 'KY', 'LA', 'ME', 'MD', 'MA', 'MI', 'MN', 'MS', 'MO', 'MT', 'NE', 'NV', 'NH',
   'NJ', 'NM', 'NY', 'NC', 'ND', 'OH', 'OK', 'OR', 'PA', 'RI', 'SC', 'SD', 'TN', 'TX', 'UT', 'VT',
   'VA', 'WA', 'WV', 'WI', 'WY'];
+
+// Source block classes that hold this form (page-templates.json instances).
+const BLOCK_SELECTOR = ['.application-form.block', '.loan-preapproval-form.block', '.new-account.block',
+  '.child-account-application.block', '.set-up-auto-save.block', '.transfer-funds.block',
+  '.insurance.block', '.add-external.block', '.name-change-request.block',
+  '.sign-in.block', '.create-account.block'].join(', ');
+// Source blocks rendered as the compact card (block-context variants.json: `narrow`).
+const NARROW_SELECTOR = '.set-up-auto-save, .transfer-funds';
+// Source blocks rendered without the white panel (block-context variants.json: `unboxed`).
+const UNBOXED_SELECTOR = '.sign-in, .create-account';
+const SOURCE_HOST = /^https?:\/\/securfinancial\.adobedemosystem\.com(?=\/|$)/i;
 
 function isHidden(el) {
   return /display\s*:\s*none/i.test(el.getAttribute('style') || '') || el.hidden === true;
@@ -30,6 +50,20 @@ function text(el) {
 
 function isHalf(el) {
   return [...el.classList].some((c) => /^col-(?:(?:xs|sm|md|lg|xl)-)?6$/.test(c));
+}
+
+function isThird(el) {
+  return [...el.classList].some((c) => /^col-(?:(?:xs|sm|md|lg|xl)-)?4$/.test(c));
+}
+
+function isReadonly(wrapper, control) {
+  return wrapper.getAttribute('data-readonly') === 'true'
+    || (control && (control.hasAttribute('readonly') || control.hasAttribute('disabled')));
+}
+
+function isToggle(wrapper, control) {
+  return control.getAttribute('role') === 'switch'
+    || /(?:^|\s|-)(?:toggle|switch)(?:-wrapper)?(?:\s|$)/i.test(wrapper.className);
 }
 
 function isRequired(wrapper, control) {
@@ -47,7 +81,11 @@ function fieldType(control, wrapper, label) {
   if (tag === 'select') return 'select';
   if (tag === 'textarea') return 'textarea';
   const t = (control.getAttribute('type') || 'text').toLowerCase();
-  if (['email', 'tel', 'number', 'date', 'checkbox', 'radio', 'file'].includes(t)) return t;
+  if (t === 'checkbox' && isToggle(wrapper, control)) return 'toggle';
+  if (['email', 'tel', 'number', 'date', 'checkbox', 'radio', 'file', 'password'].includes(t)) return t;
+  // A label that asks for ISO dates (insurance "Birth date(YYYY-MM-DD)") cannot use the
+  // MM/DD/YYYY date mask; the README says to author it as text with that placeholder.
+  if (/yyyy-mm-dd/i.test(label)) return 'text';
   const name = (control.getAttribute('name') || '').toLowerCase();
   const hint = `${name} ${label.toLowerCase()} ${wrapper.className.toLowerCase()}`;
   const placeholder = (control.getAttribute('placeholder') || '').toUpperCase();
@@ -58,13 +96,31 @@ function fieldType(control, wrapper, label) {
   return 'text';
 }
 
-function typeCell(type, wrapper, control, name, placeholder) {
+function typeCell(type, wrapper, control, name, placeholder, extra = {}) {
   const tokens = [type];
   if (isHalf(wrapper)) tokens.push('half');
+  else if (isThird(wrapper)) tokens.push('third');
   if (isRequired(wrapper, control)) tokens.push('required');
+  if (control && isReadonly(wrapper, control)) tokens.push('readonly');
   if (name) tokens.push(`name=${name}`);
   if (placeholder) tokens.push(`placeholder=${placeholder}`);
+  if (extra.value) tokens.push(`value=${extra.value}`);
+  const ac = control && (control.getAttribute('autocomplete') || '').trim().toLowerCase();
+  if (ac && ac !== 'off' && ac !== 'on') tokens.push(`autocomplete=${ac}`);
   return tokens.join(', ');
+}
+
+/** Pre-filled value of a single control, for the `value=` modifier ('' when none). */
+function presetValue(type, control) {
+  if (type === 'checkbox' || type === 'toggle') return control.hasAttribute('checked') ? 'on' : '';
+  if (type === 'select') {
+    const opt = [...control.querySelectorAll('option')].find((o) => o.hasAttribute('selected'));
+    const v = opt ? (opt.getAttribute('value') || '').trim() : '';
+    return v && !/^select\b/i.test(v) && !/^select\b/i.test(text(opt)) ? text(opt) : '';
+  }
+  if (type === 'file') return '';
+  const v = control.tagName === 'TEXTAREA' ? control.textContent : control.getAttribute('value');
+  return (v || '').replace(/\s+/g, ' ').trim();
 }
 
 function selectOptions(select) {
@@ -82,8 +138,59 @@ function selectOptions(select) {
   return opts.join(', ');
 }
 
+/** Rich-text footer from the unboxed block's visible content after the form. */
+function footerCell(block, form, document) {
+  const nodes = [];
+  const container = form.parentElement && block.contains(form.parentElement) ? form.parentElement : block;
+  let sib = form.nextElementSibling;
+  if (form === block || !container.contains(form)) sib = null;
+  for (; sib; sib = sib.nextElementSibling) {
+    if (isHidden(sib)) continue;
+    // Text runs ("or") and links, in document order; drop empty decoration.
+    sib.querySelectorAll('*').forEach((n) => { if (isHidden(n)) n.remove(); });
+    const walker = [sib, ...sib.querySelectorAll('*')];
+    walker.forEach((n) => {
+      if (n.tagName === 'A') {
+        const a = document.createElement('a');
+        a.href = (n.getAttribute('href') || '').trim().replace(SOURCE_HOST, '') || '/';
+        a.textContent = text(n);
+        if (a.textContent) nodes.push(a);
+        return;
+      }
+      if (n.closest('a')) return;
+      [...n.childNodes].filter((c) => c.nodeType === 3).forEach((c) => {
+        const t = c.textContent.replace(/\s+/g, ' ').trim();
+        if (t) nodes.push(t);
+      });
+    });
+  }
+  if (!nodes.length) return null;
+  const cell = document.createElement('div');
+  nodes.forEach((n) => {
+    const p = document.createElement('p');
+    p.append(n);
+    cell.append(p);
+  });
+  return cell;
+}
+
+/** The source form block: the element itself, the block inside a wrapper, or the form's block. */
+function findBlock(element) {
+  if (element.matches && element.matches(BLOCK_SELECTOR)) return element;
+  const inner = element.querySelector(BLOCK_SELECTOR);
+  if (inner) return inner;
+  // Handed the <form> itself (sign-in pageInstances selector): use its account-access block.
+  const own = element.closest && element.closest(UNBOXED_SELECTOR);
+  if (own && own.matches(BLOCK_SELECTOR)) return own;
+  const form = element.querySelector('form');
+  const outer = form && form.closest('.block');
+  return outer && element.contains(outer) ? outer : null;
+}
+
 export default function parse(element, { document }) {
-  const form = element.querySelector('form') || element;
+  const sourceBlock = findBlock(element);
+  const scope = sourceBlock || element;
+  const form = scope.querySelector('form') || scope;
   const cells = [];
   const settings = { submit: '', back: '', next: '', stepLabel: '' };
   let inStep = false;
@@ -121,21 +228,45 @@ export default function parse(element, { document }) {
     }
   };
 
+  const groupLegend = (wrapper) => wrapper.querySelector(':scope > legend, :scope > label.field-label');
+  // A legend-less checkbox/radio group whose question is the preceding plain-text paragraph
+  // (name change request: "What is the reason ...?"): the question becomes the group label.
+  const questionFor = (plain) => {
+    const next = plain.nextElementSibling;
+    if (!next || isHidden(next) || !next.matches('.checkbox-group-wrapper, .radio-group-wrapper')) return '';
+    if (text(groupLegend(next)) || plain.querySelectorAll('p').length > 1) return '';
+    return text(plain);
+  };
+  let pendingLabel = '';
+
   const handleField = (wrapper) => {
+    const carriedLabel = pendingLabel;
+    pendingLabel = '';
     // Radio / checkbox groups
     const groupInputs = [...wrapper.querySelectorAll('input[type="radio"], input[type="checkbox"]')];
     if (wrapper.matches('.radio-group-wrapper, .checkbox-group-wrapper') || groupInputs.length > 1) {
-      const legend = wrapper.querySelector(':scope > legend, :scope > label.field-label');
-      const label = text(legend);
+      const legend = groupLegend(wrapper);
+      const label = text(legend) || carriedLabel;
       const name = groupInputs[0] ? groupInputs[0].getAttribute('name') : '';
       const isRadio = groupInputs.some((i) => i.type === 'radio');
       const optionLabels = groupInputs.map((input) => {
+        const holder = input.closest('.checkbox-wrapper, .radio-wrapper');
+        const own = holder && wrapper.contains(holder) ? holder.querySelector('label') : null;
         const id = input.getAttribute('id');
-        const l = (id && wrapper.querySelector(`label[for="${id}"]`)) || input.closest('label') || input.parentElement.querySelector('label');
+        const l = own || (id && wrapper.querySelector(`label[for="${id}"]`)) || input.closest('label') || input.parentElement.querySelector('label');
         return text(l) || input.getAttribute('value') || '';
       }).filter(Boolean);
+      const checkedLabels = groupInputs.map((input, i) => (input.hasAttribute('checked') ? optionLabels[i] : ''))
+        .filter(Boolean);
+      const layout = (wrapper.className.match(/\b(cards|inline)\b/) || [])[1];
       if (isRadio) {
         fieldRow(label, typeCell('radio', wrapper, groupInputs[0], name, ''), optionLabels.join(', '));
+      } else if (wrapper.matches('.checkbox-group-wrapper')) {
+        // Checkbox group -> one `checkboxes` field (submitted as an array of ticked values).
+        const groupName = wrapper.getAttribute('name') || (name || '').replace(/_.*$/, '');
+        let type = typeCell('checkboxes', wrapper, null, groupName, '', { value: checkedLabels.join(', ') });
+        if (layout) type = type.replace(/^checkboxes/, `checkboxes, ${layout}`);
+        fieldRow(label, type, optionLabels.join(', '));
       } else {
         groupInputs.forEach((input, i) => {
           const n = input.getAttribute('name');
@@ -152,11 +283,12 @@ export default function parse(element, { document }) {
     const label = text(labelEl);
     const type = fieldType(control, wrapper, label);
     const name = control.getAttribute('name') || '';
-    const placeholder = control.tagName !== 'SELECT' ? (control.getAttribute('placeholder') || '').trim() : '';
+    let placeholder = control.tagName !== 'SELECT' ? (control.getAttribute('placeholder') || '').trim() : '';
+    if (type === 'text' && /yyyy-mm-dd/i.test(label)) placeholder = 'YYYY-MM-DD';
     let options = '';
     if (type === 'select') options = selectOptions(control);
     if (type === 'file') options = (control.getAttribute('accept') || '').split(',').map((s) => s.trim()).filter(Boolean).join(', ');
-    fieldRow(label, typeCell(type, wrapper, control, name, placeholder), options);
+    fieldRow(label, typeCell(type, wrapper, control, name, placeholder, { value: presetValue(type, control) }), options);
   };
 
   const walk = (container, parentIsWizard) => {
@@ -176,6 +308,8 @@ export default function parse(element, { document }) {
         return;
       }
       if (child.matches('.plain-text-wrapper, .text-wrapper:not(:has(input, select, textarea))')) {
+        const question = questionFor(child);
+        if (question) { pendingLabel = question; return; }
         const ps = [...child.querySelectorAll('p')];
         const nodes = ps.length ? ps.map((p) => {
           const np = document.createElement('p');
@@ -234,9 +368,24 @@ export default function parse(element, { document }) {
     cells.push(['Thank you', p, '']);
   }
 
-  const block = WebImporter.Blocks.createBlock(document, { name: 'application-form', cells });
-  // Replace only the source form block, so a broad match (e.g. all of <main>) keeps its
-  // section structure and section markers.
-  const target = form.closest('.block') || (form !== element ? form : element);
-  (element.contains(target) ? target : element).replaceWith(block);
+  const unboxed = sourceBlock && sourceBlock.matches(UNBOXED_SELECTOR);
+  if (unboxed && form !== sourceBlock) {
+    const footer = footerCell(sourceBlock, form, document);
+    if (footer) cells.push(['Footer', footer, '']);
+  }
+
+  const narrow = sourceBlock && sourceBlock.matches(NARROW_SELECTOR);
+  let name = 'application-form';
+  if (narrow) name = 'application-form (narrow)';
+  else if (unboxed) name = 'application-form (unboxed)';
+  const block = WebImporter.Blocks.createBlock(document, { name, cells });
+  // Replace only the source form block, so a broad match (e.g. a section or all of <main>)
+  // keeps its section structure, section markers and any surrounding content.
+  const target = sourceBlock || form.closest('.block') || (form !== element ? form : element);
+  // Source samples disagree on the root (create-account: wrapper > block, 1 child; sign-in:
+  // the bare <form>, 2 children). findBlock() normalises both to the block, the Footer row is
+  // conditional, and an unboxed block handed its inner <form> is replaced whole so the source
+  // "or / Create an account" links (now in the Footer row) are not left behind.
+  const whole = element.contains(target) || (unboxed && target.contains(element));
+  (whole ? target : element).replaceWith(block);
 }

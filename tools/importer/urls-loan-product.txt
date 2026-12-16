@@ -1,1 +1,10 @@
 https://securfinancial.adobedemosystem.com/en/loans/home-loan
+https://securfinancial.adobedemosystem.com/en/accounts/new-account/new-account-form-submitted
+https://securfinancial.adobedemosystem.com/en/child-account-application-step-1/child-account-upgrade-submitted
+https://securfinancial.adobedemosystem.com/en/credit-cards/credit-card-application/credit-card-application-submitted
+https://securfinancial.adobedemosystem.com/en/dashboard
+https://securfinancial.adobedemosystem.com/en/loans/car-loan?productId=QCjXPYxvM
+https://securfinancial.adobedemosystem.com/en/loans/home-loan-form-submitted
+https://securfinancial.adobedemosystem.com/en/loans/personal-loan?productId=Kf0X2T_eN
+https://securfinancial.adobedemosystem.com/en/loans/student-loan?productId=wgIr48lxK
+https://securfinancial.adobedemosystem.com/en/settings

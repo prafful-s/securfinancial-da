@@ -94,6 +94,22 @@ var CustomImportScript = (() => {
     "WI",
     "WY"
   ];
+  var BLOCK_SELECTOR = [
+    ".application-form.block",
+    ".loan-preapproval-form.block",
+    ".new-account.block",
+    ".child-account-application.block",
+    ".set-up-auto-save.block",
+    ".transfer-funds.block",
+    ".insurance.block",
+    ".add-external.block",
+    ".name-change-request.block",
+    ".sign-in.block",
+    ".create-account.block"
+  ].join(", ");
+  var NARROW_SELECTOR = ".set-up-auto-save, .transfer-funds";
+  var UNBOXED_SELECTOR = ".sign-in, .create-account";
+  var SOURCE_HOST = /^https?:\/\/securfinancial\.adobedemosystem\.com(?=\/|$)/i;
   function isHidden(el) {
     return /display\s*:\s*none/i.test(el.getAttribute("style") || "") || el.hidden === true;
   }
@@ -102,6 +118,15 @@ var CustomImportScript = (() => {
   }
   function isHalf(el) {
     return [...el.classList].some((c) => /^col-(?:(?:xs|sm|md|lg|xl)-)?6$/.test(c));
+  }
+  function isThird(el) {
+    return [...el.classList].some((c) => /^col-(?:(?:xs|sm|md|lg|xl)-)?4$/.test(c));
+  }
+  function isReadonly(wrapper, control) {
+    return wrapper.getAttribute("data-readonly") === "true" || control && (control.hasAttribute("readonly") || control.hasAttribute("disabled"));
+  }
+  function isToggle(wrapper, control) {
+    return control.getAttribute("role") === "switch" || /(?:^|\s|-)(?:toggle|switch)(?:-wrapper)?(?:\s|$)/i.test(wrapper.className);
   }
   function isRequired(wrapper, control) {
     return wrapper.getAttribute("data-required") === "true" || control && (control.required || control.hasAttribute("required"));
@@ -114,7 +139,9 @@ var CustomImportScript = (() => {
     if (tag === "select") return "select";
     if (tag === "textarea") return "textarea";
     const t = (control.getAttribute("type") || "text").toLowerCase();
-    if (["email", "tel", "number", "date", "checkbox", "radio", "file"].includes(t)) return t;
+    if (t === "checkbox" && isToggle(wrapper, control)) return "toggle";
+    if (["email", "tel", "number", "date", "checkbox", "radio", "file", "password"].includes(t)) return t;
+    if (/yyyy-mm-dd/i.test(label)) return "text";
     const name = (control.getAttribute("name") || "").toLowerCase();
     const hint = `${name} ${label.toLowerCase()} ${wrapper.className.toLowerCase()}`;
     const placeholder = (control.getAttribute("placeholder") || "").toUpperCase();
@@ -124,13 +151,29 @@ var CustomImportScript = (() => {
     if (/phone|mobile|\btel\b/.test(hint)) return "tel";
     return "text";
   }
-  function typeCell(type, wrapper, control, name, placeholder) {
+  function typeCell(type, wrapper, control, name, placeholder, extra = {}) {
     const tokens = [type];
     if (isHalf(wrapper)) tokens.push("half");
+    else if (isThird(wrapper)) tokens.push("third");
     if (isRequired(wrapper, control)) tokens.push("required");
+    if (control && isReadonly(wrapper, control)) tokens.push("readonly");
     if (name) tokens.push(`name=${name}`);
     if (placeholder) tokens.push(`placeholder=${placeholder}`);
+    if (extra.value) tokens.push(`value=${extra.value}`);
+    const ac = control && (control.getAttribute("autocomplete") || "").trim().toLowerCase();
+    if (ac && ac !== "off" && ac !== "on") tokens.push(`autocomplete=${ac}`);
     return tokens.join(", ");
+  }
+  function presetValue(type, control) {
+    if (type === "checkbox" || type === "toggle") return control.hasAttribute("checked") ? "on" : "";
+    if (type === "select") {
+      const opt = [...control.querySelectorAll("option")].find((o) => o.hasAttribute("selected"));
+      const v2 = opt ? (opt.getAttribute("value") || "").trim() : "";
+      return v2 && !/^select\b/i.test(v2) && !/^select\b/i.test(text(opt)) ? text(opt) : "";
+    }
+    if (type === "file") return "";
+    const v = control.tagName === "TEXTAREA" ? control.textContent : control.getAttribute("value");
+    return (v || "").replace(/\s+/g, " ").trim();
   }
   function selectOptions(select) {
     const opts = [...select.querySelectorAll("option")].filter((o) => {
@@ -144,8 +187,55 @@ var CustomImportScript = (() => {
     }
     return opts.join(", ");
   }
+  function footerCell(block, form, document) {
+    const nodes = [];
+    const container = form.parentElement && block.contains(form.parentElement) ? form.parentElement : block;
+    let sib = form.nextElementSibling;
+    if (form === block || !container.contains(form)) sib = null;
+    for (; sib; sib = sib.nextElementSibling) {
+      if (isHidden(sib)) continue;
+      sib.querySelectorAll("*").forEach((n) => {
+        if (isHidden(n)) n.remove();
+      });
+      const walker = [sib, ...sib.querySelectorAll("*")];
+      walker.forEach((n) => {
+        if (n.tagName === "A") {
+          const a = document.createElement("a");
+          a.href = (n.getAttribute("href") || "").trim().replace(SOURCE_HOST, "") || "/";
+          a.textContent = text(n);
+          if (a.textContent) nodes.push(a);
+          return;
+        }
+        if (n.closest("a")) return;
+        [...n.childNodes].filter((c) => c.nodeType === 3).forEach((c) => {
+          const t = c.textContent.replace(/\s+/g, " ").trim();
+          if (t) nodes.push(t);
+        });
+      });
+    }
+    if (!nodes.length) return null;
+    const cell = document.createElement("div");
+    nodes.forEach((n) => {
+      const p = document.createElement("p");
+      p.append(n);
+      cell.append(p);
+    });
+    return cell;
+  }
+  function findBlock(element) {
+    if (element.matches && element.matches(BLOCK_SELECTOR)) return element;
+    const inner = element.querySelector(BLOCK_SELECTOR);
+    if (inner) return inner;
+    const own = element.closest && element.closest(UNBOXED_SELECTOR);
+    if (own && own.matches(BLOCK_SELECTOR)) return own;
+    const form = element.querySelector("form");
+    const outer = form && form.closest(".block");
+    return outer && element.contains(outer) ? outer : null;
+  }
   function parse(element, { document }) {
-    const form = element.querySelector("form") || element;
+    const sourceBlock = findBlock(element);
+    const scope = sourceBlock || element;
+    const form = scope.querySelector("form") || scope;
     const cells = [];
     const settings = { submit: "", back: "", next: "", stepLabel: "" };
     let inStep = false;
@@ -179,20 +269,39 @@ var CustomImportScript = (() => {
         });
       }
     };
+    const groupLegend = (wrapper) => wrapper.querySelector(":scope > legend, :scope > label.field-label");
+    const questionFor = (plain) => {
+      const next = plain.nextElementSibling;
+      if (!next || isHidden(next) || !next.matches(".checkbox-group-wrapper, .radio-group-wrapper")) return "";
+      if (text(groupLegend(next)) || plain.querySelectorAll("p").length > 1) return "";
+      return text(plain);
+    };
+    let pendingLabel = "";
     const handleField = (wrapper) => {
+      const carriedLabel = pendingLabel;
+      pendingLabel = "";
       const groupInputs = [...wrapper.querySelectorAll('input[type="radio"], input[type="checkbox"]')];
       if (wrapper.matches(".radio-group-wrapper, .checkbox-group-wrapper") || groupInputs.length > 1) {
-        const legend = wrapper.querySelector(":scope > legend, :scope > label.field-label");
-        const label2 = text(legend);
-        const name2 = groupInputs[0] ? groupInputs[0].getAttribute("name") : "";
+        const legend = groupLegend(wrapper);
+        const label2 = text(legend) || carriedLabel;
+        const name3 = groupInputs[0] ? groupInputs[0].getAttribute("name") : "";
         const isRadio = groupInputs.some((i) => i.type === "radio");
         const optionLabels = groupInputs.map((input) => {
+          const holder = input.closest(".checkbox-wrapper, .radio-wrapper");
+          const own = holder && wrapper.contains(holder) ? holder.querySelector("label") : null;
           const id2 = input.getAttribute("id");
-          const l = id2 && wrapper.querySelector(`label[for="${id2}"]`) || input.closest("label") || input.parentElement.querySelector("label");
+          const l = own || id2 && wrapper.querySelector(`label[for="${id2}"]`) || input.closest("label") || input.parentElement.querySelector("label");
           return text(l) || input.getAttribute("value") || "";
         }).filter(Boolean);
+        const checkedLabels = groupInputs.map((input, i) => input.hasAttribute("checked") ? optionLabels[i] : "").filter(Boolean);
+        const layout = (wrapper.className.match(/\b(cards|inline)\b/) || [])[1];
         if (isRadio) {
-          fieldRow(label2, typeCell("radio", wrapper, groupInputs[0], name2, ""), optionLabels.join(", "));
+          fieldRow(label2, typeCell("radio", wrapper, groupInputs[0], name3, ""), optionLabels.join(", "));
+        } else if (wrapper.matches(".checkbox-group-wrapper")) {
+          const groupName = wrapper.getAttribute("name") || (name3 || "").replace(/_.*$/, "");
+          let type2 = typeCell("checkboxes", wrapper, null, groupName, "", { value: checkedLabels.join(", ") });
+          if (layout) type2 = type2.replace(/^checkboxes/, `checkboxes, ${layout}`);
+          fieldRow(label2, type2, optionLabels.join(", "));
         } else {
           groupInputs.forEach((input, i) => {
             const n = input.getAttribute("name");
@@ -207,12 +316,13 @@ var CustomImportScript = (() => {
       const labelEl = id && wrapper.querySelector(`label[for="${id}"]`) || wrapper.querySelector("label, legend");
       const label = text(labelEl);
       const type = fieldType(control, wrapper, label);
-      const name = control.getAttribute("name") || "";
-      const placeholder = control.tagName !== "SELECT" ? (control.getAttribute("placeholder") || "").trim() : "";
+      const name2 = control.getAttribute("name") || "";
+      let placeholder = control.tagName !== "SELECT" ? (control.getAttribute("placeholder") || "").trim() : "";
+      if (type === "text" && /yyyy-mm-dd/i.test(label)) placeholder = "YYYY-MM-DD";
       let options = "";
       if (type === "select") options = selectOptions(control);
       if (type === "file") options = (control.getAttribute("accept") || "").split(",").map((s) => s.trim()).filter(Boolean).join(", ");
-      fieldRow(label, typeCell(type, wrapper, control, name, placeholder), options);
+      fieldRow(label, typeCell(type, wrapper, control, name2, placeholder, { value: presetValue(type, control) }), options);
     };
     const walk = (container, parentIsWizard) => {
       [...container.children].forEach((child) => {
@@ -237,6 +347,11 @@ var CustomImportScript = (() => {
           return;
         }
         if (child.matches(".plain-text-wrapper, .text-wrapper:not(:has(input, select, textarea))")) {
+          const question = questionFor(child);
+          if (question) {
+            pendingLabel = question;
+            return;
+          }
           const ps = [...child.querySelectorAll("p")];
           const nodes = ps.length ? ps.map((p) => {
             const np = document.createElement("p");
@@ -253,8 +368,8 @@ var CustomImportScript = (() => {
           }
           if (parentIsWizard) {
             const legend = child.querySelector(":scope > legend");
-            const name = text(legend) || child.getAttribute("name") || `Step ${cells.filter((c) => c[0] === "Step").length + 1}`;
-            cells.push(["Step", name, ""]);
+            const name2 = text(legend) || child.getAttribute("name") || `Step ${cells.filter((c) => c[0] === "Step").length + 1}`;
+            cells.push(["Step", name2, ""]);
             inStep = true;
             walk(child, false);
             return;
@@ -294,9 +409,19 @@ var CustomImportScript = (() => {
       p.textContent = thanks.trim();
       cells.push(["Thank you", p, ""]);
     }
-    const block = WebImporter.Blocks.createBlock(document, { name: "application-form", cells });
-    const target = form.closest(".block") || (form !== element ? form : element);
-    (element.contains(target) ? target : element).replaceWith(block);
+    const unboxed = sourceBlock && sourceBlock.matches(UNBOXED_SELECTOR);
+    if (unboxed && form !== sourceBlock) {
+      const footer = footerCell(sourceBlock, form, document);
+      if (footer) cells.push(["Footer", footer, ""]);
+    }
+    const narrow = sourceBlock && sourceBlock.matches(NARROW_SELECTOR);
+    let name = "application-form";
+    if (narrow) name = "application-form (narrow)";
+    else if (unboxed) name = "application-form (unboxed)";
+    const block = WebImporter.Blocks.createBlock(document, { name, cells });
+    const target = sourceBlock || form.closest(".block") || (form !== element ? form : element);
+    const whole = element.contains(target) || unboxed && target.contains(element);
+    (whole ? target : element).replaceWith(block);
   }
 
   // tools/importer/transformers/securfinancial-cleanup.js
@@ -411,6 +536,12 @@ var CustomImportScript = (() => {
           }
         });
       });
+      safeQueryAll(element, ".button-container.default-button a.button, .button-container.cta-button a.button").forEach((a) => {
+        if (a.closest("table") || a.closest("strong")) return;
+        const strong = document.createElement("strong");
+        a.replaceWith(strong);
+        strong.append(a);
+      });
       safeQueryAll(element, "a[href]").forEach((a) => {
         const href = a.getAttribute("href");
         try {
@@ -436,6 +567,7 @@ var CustomImportScript = (() => {
   var BOTTOM_SPACING = {
     "section-small": "spacing-bottom-small"
   };
+  var BOTTOM_NONE = "spacing-bottom-none";
   function findSectionElement(document, section) {
     const selectors = Array.isArray(section.selector) ? section.selector : [section.selector];
     for (const sel of selectors) {
@@ -464,8 +596,18 @@ var CustomImportScript = (() => {
     if (!hasContent(el)) return "";
     const tokens = splitTokens(section.style);
     const src = findSpacingSource(el);
-    const top = TOP_SPACING[(src.getAttribute("data-sec-spacing") || "").trim()];
-    const bottom = BOTTOM_SPACING[(src.getAttribute("data-sec-spacing-bottom") || "").trim()];
+    const isFirstSourceSection = src.parentElement && [...src.parentElement.children].find((c) => c.classList && c.classList.contains("section")) === src;
+    const top = isFirstSourceSection ? void 0 : TOP_SPACING[(src.getAttribute("data-sec-spacing") || "").trim()];
+    const bottomAttr = (src.getAttribute("data-sec-spacing-bottom") || "").trim();
+    let bottom = BOTTOM_SPACING[bottomAttr];
+    if (!bottom && bottomAttr === "section-none") {
+      let next = src.nextElementSibling;
+      while (next && !(next.classList && next.classList.contains("section"))) next = next.nextElementSibling;
+      if (next) {
+        const nextTop = (next.getAttribute("data-sec-spacing") || "").trim();
+        if (!next.hasAttribute("data-sec-spacing") || nextTop === "section-none") bottom = BOTTOM_NONE;
+      }
+    }
     [top, bottom].forEach((t) => {
       if (t) tokens.push(t);
     });
@@ -523,7 +665,16 @@ var CustomImportScript = (() => {
     "urls": [
       "https://securfinancial.adobedemosystem.com/en/accounts/new-account",
       "https://securfinancial.adobedemosystem.com/en/credit-cards/credit-card-application",
-      "https://securfinancial.adobedemosystem.com/en/loans/home-loan/home-loan-application"
+      "https://securfinancial.adobedemosystem.com/en/loans/home-loan/home-loan-application",
+      "https://securfinancial.adobedemosystem.com/en/child-account-application-step-1",
+      "https://securfinancial.adobedemosystem.com/en/dashboard/auto-save",
+      "https://securfinancial.adobedemosystem.com/en/dashboard/transfer-funds",
+      "https://securfinancial.adobedemosystem.com/en/insurance/health-insurance?productId=axHhfaW%24D",
+      "https://securfinancial.adobedemosystem.com/en/insurance/life-insurance?productId=1giqnU_GK",
+      "https://securfinancial.adobedemosystem.com/en/insurance/vehical-insurance?productId=ySnyarwNY",
+      "https://securfinancial.adobedemosystem.com/en/settings/add-external-account",
+      "https://securfinancial.adobedemosystem.com/en/settings/add-external-credit-card",
+      "https://securfinancial.adobedemosystem.com/en/settings/name-change-request"
     ],
     "description": "Single-purpose page holding one multi-step application form and no other content",
     "blocks": [
@@ -532,7 +683,13 @@ var CustomImportScript = (() => {
         "instances": [
           "main .application-form.block",
           "main .loan-preapproval-form.block",
-          "main .new-account.block"
+          "main .new-account.block",
+          "main .child-account-application.block",
+          "main .set-up-auto-save.block",
+          "main .transfer-funds.block",
+          "main .insurance.block",
+          "main .add-external.block",
+          "main .name-change-request.block"
         ],
         "pageInstances": {
           "https://securfinancial.adobedemosystem.com/en/accounts/new-account": [
@@ -542,6 +699,33 @@ var CustomImportScript = (() => {
             "body > main > div.section.bg-light.application-form-container"
           ],
           "https://securfinancial.adobedemosystem.com/en/loans/home-loan/home-loan-application": [
+            "body > main"
+          ],
+          "https://securfinancial.adobedemosystem.com/en/child-account-application-step-1": [
+            "body > main"
+          ],
+          "https://securfinancial.adobedemosystem.com/en/dashboard/auto-save": [
+            "body > main"
+          ],
+          "https://securfinancial.adobedemosystem.com/en/dashboard/transfer-funds": [
+            "body > main"
+          ],
+          "https://securfinancial.adobedemosystem.com/en/insurance/health-insurance?productId=axHhfaW%24D": [
+            "body > main"
+          ],
+          "https://securfinancial.adobedemosystem.com/en/insurance/life-insurance?productId=1giqnU_GK": [
+            "body > main"
+          ],
+          "https://securfinancial.adobedemosystem.com/en/insurance/vehical-insurance?productId=ySnyarwNY": [
+            "body > main"
+          ],
+          "https://securfinancial.adobedemosystem.com/en/settings/add-external-account": [
+            "body > main"
+          ],
+          "https://securfinancial.adobedemosystem.com/en/settings/add-external-credit-card": [
+            "body > main"
+          ],
+          "https://securfinancial.adobedemosystem.com/en/settings/name-change-request": [
             "body > main"
           ]
         }
@@ -559,6 +743,19 @@ var CustomImportScript = (() => {
           "application-form"
         ],
         "defaultContent": []
+      },
+      {
+        "id": "dashboard-form",
+        "name": "dashboard form",
+        "selector": [
+          "main > .section.set-up-auto-save-container",
+          "main > .section.transfer-funds-container"
+        ],
+        "style": null,
+        "blocks": [
+          "application-form"
+        ],
+        "defaultContent": []
       }
     ],
     "pageCleanup": {
@@ -569,6 +766,33 @@ var CustomImportScript = (() => {
         "#consentModal"
       ],
       "https://securfinancial.adobedemosystem.com/en/loans/home-loan/home-loan-application": [
+        "#consentModal"
+      ],
+      "https://securfinancial.adobedemosystem.com/en/child-account-application-step-1": [
+        "#consentModal"
+      ],
+      "https://securfinancial.adobedemosystem.com/en/dashboard/auto-save": [
+        "#consentModal"
+      ],
+      "https://securfinancial.adobedemosystem.com/en/dashboard/transfer-funds": [
+        "#consentModal"
+      ],
+      "https://securfinancial.adobedemosystem.com/en/insurance/health-insurance?productId=axHhfaW%24D": [
+        "#consentModal"
+      ],
+      "https://securfinancial.adobedemosystem.com/en/insurance/life-insurance?productId=1giqnU_GK": [
+        "#consentModal"
+      ],
+      "https://securfinancial.adobedemosystem.com/en/insurance/vehical-insurance?productId=ySnyarwNY": [
+        "#consentModal"
+      ],
+      "https://securfinancial.adobedemosystem.com/en/settings/add-external-account": [
+        "#consentModal"
+      ],
+      "https://securfinancial.adobedemosystem.com/en/settings/add-external-credit-card": [
+        "#consentModal"
+      ],
+      "https://securfinancial.adobedemosystem.com/en/settings/name-change-request": [
         "#consentModal"
       ]
     }
@@ -656,6 +880,18 @@ var CustomImportScript = (() => {
       if (!params.targets) markPageTargets(payload);
       const pageBlocks = params.targets.blocks.map((block, i) => __spreadProps(__spreadValues({}, block), { element: document.querySelector(`[data-excat-block="${i}"]`) })).filter((block) => block.element);
       executeTransformers("beforeTransform", main, __spreadProps(__spreadValues({}, payload), { pageBlocks }), lateTransformers);
+      pageBlocks.forEach((block) => {
+        if (!["MAIN", "BODY"].includes(block.element.tagName)) return;
+        const def = PAGE_TEMPLATE.blocks.find((b) => b.name === block.name);
+        const inner = ((def == null ? void 0 : def.instances) || []).map((s) => {
+          try {
+            return block.element.querySelector(s);
+          } catch (e) {
+            return null;
+          }
+        }).find(Boolean);
+        if (inner) block.element = inner;
+      });
       pageBlocks.forEach((block) => {
         if (!main.contains(block.element)) return;
         const parser = parsers[block.name];

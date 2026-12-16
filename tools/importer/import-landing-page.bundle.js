@@ -351,6 +351,38 @@ var CustomImportScript = (() => {
       const picture = imageWrap ? imageWrap.querySelector("picture") || imageWrap.querySelector("img") : null;
       cells.push(picture ? [cell, picture] : [cell]);
     });
+    if (!cells.length) {
+      element.querySelectorAll(".cards li").forEach((li) => {
+        const cell = [];
+        [...li.querySelectorAll("h1, h2, h3, h4, h5, h6, p")].forEach((el) => {
+          if (el.closest('[style*="display: none"], [class$="-config"]')) return;
+          if (/^H\d$/.test(el.tagName)) {
+            const h = document.createElement("h3");
+            h.textContent = el.textContent.trim();
+            cell.push(h);
+            return;
+          }
+          const a = el.querySelector("a");
+          if (a && el.textContent.trim() === a.textContent.trim()) {
+            const p = document.createElement("p");
+            const link = document.createElement("a");
+            link.href = a.getAttribute("href");
+            link.textContent = a.textContent.trim();
+            if (el.classList.contains("cta-link")) {
+              p.append(link);
+            } else {
+              const strong = document.createElement("strong");
+              strong.append(link);
+              p.append(strong);
+            }
+            cell.push(p);
+            return;
+          }
+          if (el.textContent.trim()) cell.push(el);
+        });
+        if (cell.length) cells.push([cell]);
+      });
+    }
     const width = Math.max(1, ...cells.map((r) => r.length));
     cells.forEach((r) => {
       while (r.length < width) r.push("");
@@ -471,6 +503,12 @@ var CustomImportScript = (() => {
           }
         });
       });
+      safeQueryAll(element, ".button-container.default-button a.button, .button-container.cta-button a.button").forEach((a) => {
+        if (a.closest("table") || a.closest("strong")) return;
+        const strong = document.createElement("strong");
+        a.replaceWith(strong);
+        strong.append(a);
+      });
       safeQueryAll(element, "a[href]").forEach((a) => {
         const href = a.getAttribute("href");
         try {
@@ -496,6 +534,7 @@ var CustomImportScript = (() => {
   var BOTTOM_SPACING = {
     "section-small": "spacing-bottom-small"
   };
+  var BOTTOM_NONE = "spacing-bottom-none";
   function findSectionElement(document, section) {
     const selectors = Array.isArray(section.selector) ? section.selector : [section.selector];
     for (const sel of selectors) {
@@ -524,8 +563,18 @@ var CustomImportScript = (() => {
     if (!hasContent(el)) return "";
     const tokens = splitTokens(section.style);
     const src = findSpacingSource(el);
-    const top = TOP_SPACING[(src.getAttribute("data-sec-spacing") || "").trim()];
-    const bottom = BOTTOM_SPACING[(src.getAttribute("data-sec-spacing-bottom") || "").trim()];
+    const isFirstSourceSection = src.parentElement && [...src.parentElement.children].find((c) => c.classList && c.classList.contains("section")) === src;
+    const top = isFirstSourceSection ? void 0 : TOP_SPACING[(src.getAttribute("data-sec-spacing") || "").trim()];
+    const bottomAttr = (src.getAttribute("data-sec-spacing-bottom") || "").trim();
+    let bottom = BOTTOM_SPACING[bottomAttr];
+    if (!bottom && bottomAttr === "section-none") {
+      let next = src.nextElementSibling;
+      while (next && !(next.classList && next.classList.contains("section"))) next = next.nextElementSibling;
+      if (next) {
+        const nextTop = (next.getAttribute("data-sec-spacing") || "").trim();
+        if (!next.hasAttribute("data-sec-spacing") || nextTop === "section-none") bottom = BOTTOM_NONE;
+      }
+    }
     [top, bottom].forEach((t) => {
       if (t) tokens.push(t);
     });
@@ -804,6 +853,18 @@ var CustomImportScript = (() => {
       if (!params.targets) markPageTargets(payload);
       const pageBlocks = params.targets.blocks.map((block, i) => __spreadProps(__spreadValues({}, block), { element: document.querySelector(`[data-excat-block="${i}"]`) })).filter((block) => block.element);
       executeTransformers("beforeTransform", main, __spreadProps(__spreadValues({}, payload), { pageBlocks }), lateTransformers);
+      pageBlocks.forEach((block) => {
+        if (!["MAIN", "BODY"].includes(block.element.tagName)) return;
+        const def = PAGE_TEMPLATE.blocks.find((b) => b.name === block.name);
+        const inner = ((def == null ? void 0 : def.instances) || []).map((s) => {
+          try {
+            return block.element.querySelector(s);
+          } catch (e) {
+            return null;
+          }
+        }).find(Boolean);
+        if (inner) block.element = inner;
+      });
       pageBlocks.forEach((block) => {
         if (!main.contains(block.element)) return;
         const parser = parsers[block.name];

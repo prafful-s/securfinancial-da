@@ -11,6 +11,8 @@
  *   - "Action" | <link>: optional endpoint the data is POSTed to as JSON
  *   - "Redirect" | <link>: optional page to open after a successful submit
  *   - "Thank you" | <rich text>: optional message shown after submit
+ *   - "Footer" | <rich text>: optional content below the buttons (e.g. "or" + a link)
+ * Options (block classes): `narrow` (compact single-column card), `unboxed` (no white panel).
  * See README.md for the full authoring contract.
  */
 
@@ -22,9 +24,13 @@ const US_STATES = ['AL', 'AK', 'AZ', 'AR', 'CA', 'CO', 'CT', 'DE', 'FL', 'GA', '
   'VA', 'WA', 'WV', 'WI', 'WY'];
 
 const FIELD_TYPES = ['text', 'email', 'tel', 'number', 'date', 'ssn', 'select', 'checkbox',
-  'radio', 'file', 'textarea'];
+  'radio', 'file', 'textarea', 'password', 'toggle', 'checkboxes', 'summary'];
 
-const CONFIG_KEYS = ['submit', 'back', 'next', 'step-label', 'action', 'redirect', 'thank-you'];
+/** Alternative type names authors may use. */
+const TYPE_ALIASES = { switch: 'toggle', 'checkbox-group': 'checkboxes' };
+
+const CONFIG_KEYS = ['submit', 'back', 'next', 'step-label', 'action', 'redirect', 'thank-you',
+  'footer'];
 
 let formCount = 0;
 
@@ -40,7 +46,17 @@ function inlineNodes(cell) {
 /** Parses "select, half, required, name=state, placeholder=Select..." */
 function parseTypeCell(raw) {
   const spec = {
-    type: 'text', half: false, required: false, name: '', placeholder: '',
+    type: 'text',
+    half: false,
+    third: false,
+    required: false,
+    readonly: false,
+    cards: false,
+    inline: false,
+    name: '',
+    placeholder: '',
+    value: '',
+    autocomplete: '',
   };
   raw.split(',').map((t) => t.trim()).filter(Boolean).forEach((token) => {
     const [key, ...rest] = token.split('=');
@@ -48,9 +64,16 @@ function parseTypeCell(raw) {
     const v = rest.join('=').trim();
     if (v && k === 'name') spec.name = v;
     else if (v && k === 'placeholder') spec.placeholder = v;
+    else if (v && k === 'value') spec.value = v;
+    else if (v && k === 'autocomplete') spec.autocomplete = v;
     else if (k === 'half') spec.half = true;
+    else if (k === 'third') spec.third = true;
     else if (k === 'required') spec.required = true;
+    else if (k === 'readonly' || k === 'read-only') spec.readonly = true;
+    else if (k === 'cards') spec.cards = true;
+    else if (k === 'inline') spec.inline = true;
     else if (FIELD_TYPES.includes(k)) spec.type = k;
+    else if (TYPE_ALIASES[k]) spec.type = TYPE_ALIASES[k];
   });
   return spec;
 }
@@ -89,6 +112,7 @@ function parseBlock(block) {
     }
     if (CONFIG_KEYS.includes(key)) {
       if (key === 'thank-you') model.thankYou = [...cells[1].childNodes];
+      else if (key === 'footer') model.footer = [...cells[1].childNodes];
       else if (['action', 'redirect'].includes(key)) {
         model.config[key] = cells[1].querySelector('a')?.href || cells[1].textContent.trim();
       } else model.config[key] = cells[1].textContent.trim();
@@ -105,6 +129,7 @@ function parseBlock(block) {
       ...spec,
       name: spec.name || toCamelCase(label) || `field${Math.random().toString(36).slice(2, 6)}`,
       options: parseOptions(cells[2]),
+      valueNodes: cells[2] ? inlineNodes(cells[2]) : [],
     });
   });
   return model;
@@ -158,9 +183,16 @@ function buildControl(field, id) {
       control.type = 'file';
       control.accept = field.options.length ? field.options.join(',') : 'image/*,application/pdf';
       break;
+    case 'toggle':
+      control = document.createElement('input');
+      control.type = 'checkbox';
+      control.value = 'on';
+      control.setAttribute('role', 'switch');
+      break;
     default:
       control = document.createElement('input');
-      control.type = ['email', 'tel', 'number'].includes(field.type) ? field.type : 'text';
+      control.type = ['email', 'tel', 'number', 'password'].includes(field.type) ? field.type : 'text';
+      if (field.type === 'password') control.autocomplete = 'current-password';
       if (field.type === 'date') {
         control.placeholder = 'MM/DD/YYYY';
         control.inputMode = 'numeric';
@@ -178,12 +210,53 @@ function buildControl(field, id) {
   control.name = field.name;
   if (field.required) control.required = true;
   if (field.placeholder && field.type !== 'select') control.placeholder = field.placeholder;
+  if (field.autocomplete) control.autocomplete = field.autocomplete;
+  if (field.value) {
+    if (['checkbox', 'toggle'].includes(field.type)) control.checked = /^(on|true|yes|checked)$/i.test(field.value);
+    else control.value = field.value;
+  }
+  if (field.readonly) {
+    if (control.tagName === 'INPUT' && !['checkbox', 'file'].includes(control.type)) control.readOnly = true;
+    else control.disabled = true;
+  }
   return control;
 }
 
-function buildRadioGroup(field, id) {
+/** Group of checkboxes: at least one must be ticked when the field is required. */
+function requireOne(group) {
+  const boxes = [...group.querySelectorAll('input[type="checkbox"]')];
+  const update = () => {
+    const ok = boxes.some((b) => b.checked);
+    boxes[0]?.setCustomValidity(ok ? '' : 'Please select at least one option.');
+  };
+  boxes.forEach((b) => b.addEventListener('change', update));
+  update();
+}
+
+/** Read-only summary: label plus authored text, carried in the submitted data. */
+function buildSummary(field, id, wrapper) {
+  const label = document.createElement('span');
+  label.className = 'application-form-label';
+  label.id = `${id}-label`;
+  label.append(...field.labelNodes);
+  const value = document.createElement('div');
+  value.className = 'application-form-summary-value';
+  value.setAttribute('aria-labelledby', label.id);
+  if (field.valueNodes.length) value.append(...field.valueNodes);
+  else value.textContent = field.value;
+  const hidden = document.createElement('input');
+  hidden.type = 'hidden';
+  hidden.name = field.name;
+  hidden.value = value.textContent.trim();
+  wrapper.append(label, value, hidden);
+  return wrapper;
+}
+
+function buildRadioGroup(field, id, inputType = 'radio') {
   const group = document.createElement('fieldset');
-  group.className = 'application-form-radio-group';
+  group.className = inputType === 'radio' ? 'application-form-radio-group' : 'application-form-checkbox-group';
+  if (field.cards) group.classList.add('application-form-options-cards');
+  if (field.inline) group.classList.add('application-form-options-inline');
   const legend = document.createElement('legend');
   legend.className = 'application-form-label';
   legend.append(...field.labelNodes);
@@ -192,17 +265,20 @@ function buildRadioGroup(field, id) {
     const wrap = document.createElement('div');
     wrap.className = 'application-form-option';
     const input = document.createElement('input');
-    input.type = 'radio';
+    input.type = inputType;
     input.name = field.name;
     input.value = opt;
     input.id = `${id}-${i}`;
-    if (field.required) input.required = true;
+    if (inputType === 'checkbox') input.dataset.group = 'true';
+    else if (field.required) input.required = true;
+    if (field.value && field.value === opt) input.checked = true;
     const label = document.createElement('label');
     label.htmlFor = input.id;
     label.textContent = opt;
     wrap.append(input, label);
     group.append(wrap);
   });
+  if (inputType === 'checkbox' && field.required) requireOne(group);
   return group;
 }
 
@@ -211,18 +287,24 @@ function buildField(field, formId) {
   const wrapper = document.createElement('div');
   wrapper.className = `application-form-field application-form-field-${field.type}`;
   if (field.half) wrapper.classList.add('application-form-field-half');
+  if (field.third) wrapper.classList.add('application-form-field-third');
 
   if (field.type === 'radio') {
     wrapper.append(buildRadioGroup(field, id));
     return wrapper;
   }
+  if (field.type === 'checkboxes') {
+    wrapper.append(buildRadioGroup(field, id, 'checkbox'));
+    return wrapper;
+  }
+  if (field.type === 'summary') return buildSummary(field, id, wrapper);
 
   const label = document.createElement('label');
   label.className = 'application-form-label';
   label.htmlFor = id;
   label.append(...field.labelNodes);
   const control = buildControl(field, id);
-  if (field.type === 'checkbox') wrapper.append(control, label);
+  if (['checkbox', 'toggle'].includes(field.type)) wrapper.append(control, label);
   else wrapper.append(label, control);
   return wrapper;
 }
@@ -239,7 +321,10 @@ function collectData(form) {
   const data = {};
   [...form.elements].forEach((el) => {
     if (!el.name || el.tagName === 'BUTTON') return;
-    if (el.type === 'checkbox') data[el.name] = el.checked;
+    if (el.type === 'checkbox' && el.dataset.group) {
+      data[el.name] = data[el.name] || [];
+      if (el.checked) data[el.name].push(el.value);
+    } else if (el.type === 'checkbox') data[el.name] = el.checked;
     else if (el.type === 'radio') {
       if (el.checked) data[el.name] = el.value;
     } else if (el.type === 'file') {
@@ -261,6 +346,7 @@ export default function decorate(block) {
   const form = document.createElement('form');
   form.className = 'application-form-form';
   form.noValidate = true;
+  if (total === 1) form.classList.add('application-form-single');
 
   if (model.intro.length) {
     const intro = document.createElement('div');
@@ -293,6 +379,7 @@ export default function decorate(block) {
     }
     const grid = document.createElement('div');
     grid.className = 'application-form-fields';
+    if (step.items.some((item) => item.third)) grid.classList.add('application-form-fields-thirds');
     step.items.forEach((item) => {
       if (item.kind === 'note') {
         const note = document.createElement('div');
@@ -317,6 +404,13 @@ export default function decorate(block) {
   const submit = makeButton(config.submit || 'Submit', 'application-form-submit', 'submit');
   nav.append(back, status, next, submit);
   form.append(nav);
+
+  if (model.footer?.length) {
+    const footer = document.createElement('div');
+    footer.className = 'application-form-footer';
+    footer.append(...model.footer);
+    form.append(footer);
+  }
 
   const message = document.createElement('div');
   message.className = 'application-form-message';

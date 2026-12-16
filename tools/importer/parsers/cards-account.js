@@ -45,6 +45,42 @@ export default function parse(element, { document }) {
     cells.push(picture ? [cell, picture] : [cell]);
   });
 
+  // Generic cards (e.g. /en/settings link cards): source `.cards` blocks render one <li> per card
+  // (heading, text, CTA), no images. Follows the Cards (no images) convention: one row per card,
+  // a single text cell [heading, description, CTA]. Used only when there are no product cards.
+  if (!cells.length) {
+    element.querySelectorAll('.cards li').forEach((li) => {
+      const cell = [];
+      [...li.querySelectorAll('h1, h2, h3, h4, h5, h6, p')].forEach((el) => {
+        if (el.closest('[style*="display: none"], [class$="-config"]')) return;
+        if (/^H\d$/.test(el.tagName)) {
+          const h = document.createElement('h3');
+          h.textContent = el.textContent.trim();
+          cell.push(h);
+          return;
+        }
+        const a = el.querySelector('a');
+        if (a && el.textContent.trim() === a.textContent.trim()) {
+          const p = document.createElement('p');
+          const link = document.createElement('a');
+          link.href = a.getAttribute('href');
+          link.textContent = a.textContent.trim();
+          if (el.classList.contains('cta-link')) {
+            p.append(link);
+          } else {
+            const strong = document.createElement('strong');
+            strong.append(link);
+            p.append(strong);
+          }
+          cell.push(p);
+          return;
+        }
+        if (el.textContent.trim()) cell.push(el);
+      });
+      if (cell.length) cells.push([cell]);
+    });
+  }
+
   // Keep the table even: pad single-cell rows when any card has an image.
   const width = Math.max(1, ...cells.map((r) => r.length));
   cells.forEach((r) => { while (r.length < width) r.push(''); });

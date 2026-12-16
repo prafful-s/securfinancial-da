@@ -11,30 +11,227 @@
     "purpose": "multi-step application wizard (title, step dots, one panel of fields per step, Back / n of N step / Next / Submit)"
   },
   "contentPattern": {
-    "structure": "one row per item, read top to bottom. A one-cell row before the first Step row is the form intro (e.g. the H2 title). A row `Step | <step name>` starts a new step. A field row is `<label> | <type, modifiers> | <options>`: type is one of text, email, tel, number, date (MM/DD/YYYY mask), ssn (digits only), select, checkbox, radio, file, textarea; modifiers are `half` (half width on tablet and up), `required`, `name=<fieldName>` (default: camelCased label) and `placeholder=<text>`; options are a comma list or bullet list for select/radio (`us-states` expands to the 50 US state codes) or the accepted file types for file. A one-cell row inside a step is a note paragraph (e.g. phone consent). Optional settings rows: `Submit | <label>`, `Back | <label>`, `Next | <label>`, `Step label | {current}/{total} step`, `Action | <link>` (POST endpoint, JSON body {data}), `Redirect | <link>` (page opened after submit) and `Thank you | <rich text>` (shown in place of the form after submit when there is no redirect)",
+    "structure": "one row per item, read top to bottom. A one-cell row before the first Step row is the form intro (e.g. the H2 title). A row `Step | <step name>` starts a new step. A field row is `<label> | <type, modifiers> | <options>`: type is one of text, email, tel, number, date (MM/DD/YYYY mask), ssn (digits only), select, checkbox, radio, file, textarea; modifiers are `half` (half width on tablet and up), `required`, `name=<fieldName>` (default: camelCased label) and `placeholder=<text>`; options are a comma list or bullet list for select/radio (`us-states` expands to the 50 US state codes) or the accepted file types for file. A one-cell row inside a step is a note paragraph (e.g. phone consent). Optional settings rows: `Submit | <label>`, `Back | <label>`, `Next | <label>`, `Step label | {current}/{total} step`, `Action | <link>` (POST endpoint, JSON body {data}), `Redirect | <link>` (page opened after submit) and `Thank you | <rich text>` (shown in place of the form after submit when there is no redirect). Additive field contract (backwards compatible; existing tables are unchanged): more types \u2014 password (masked input, autocomplete current-password), toggle (alias switch; an on/off switch, submitted as true/false), checkboxes (alias checkbox-group; a labelled group of checkboxes from the options cell, submitted as an array of the ticked values; `required` means at least one), summary (read-only text: the third cell's rich text is shown under the label and submitted as text); more modifiers \u2014 `third` (one-third width; any third field switches its step to a 6-track grid where half = 1/2 and third = 1/3), `cards` (radio/checkboxes options drawn as full-width selectable cards), `inline` (radio/checkboxes options side by side), `readonly` (input shown but not editable), `value=<text>` (pre-filled value; for checkbox/toggle on/true/yes pre-ticks it; for radio the matching option is pre-selected) and `autocomplete=<token>` (e.g. email, new-password). Single-step forms: author no Step row; fields then follow the intro directly and the progress dots, step counter, Back and Next are omitted. In a single-step form a one-cell row after the first field is an in-form note (e.g. ## Communication preferences sub-heading). Extra settings row: `Footer | <rich text>` shown below the buttons (e.g. 'or' and a Create an account link)",
     "rows": [
-      ["## Credit Card Application"],
-      ["Step", "Personal Information"],
-      ["First name", "text, half"],
-      ["Last name", "text, half"],
-      ["Email address", "email, name=email"],
-      ["Phone number", "tel, name=phone"],
-      ["Step", "Address"],
-      ["Address", "text, name=streetAddress"],
-      ["State", "select", "us-states"],
-      ["ZIP code", "text, half, name=zipCode"],
-      ["City", "text, half"],
-      ["Country", "select", "United States of America, Canada, Mexico, United Kingdom, Other"],
-      ["Step", "Details"],
-      ["Date of birth", "date"],
-      ["Social Security Number", "ssn, name=ssn"],
-      ["Submit", "Submit"]
-    ]
+      [
+        "## Credit Card Application"
+      ],
+      [
+        "Step",
+        "Personal Information"
+      ],
+      [
+        "First name",
+        "text, half"
+      ],
+      [
+        "Last name",
+        "text, half"
+      ],
+      [
+        "Email address",
+        "email, name=email"
+      ],
+      [
+        "Phone number",
+        "tel, name=phone"
+      ],
+      [
+        "Step",
+        "Address"
+      ],
+      [
+        "Address",
+        "text, name=streetAddress"
+      ],
+      [
+        "State",
+        "select",
+        "us-states"
+      ],
+      [
+        "ZIP code",
+        "text, half, name=zipCode"
+      ],
+      [
+        "City",
+        "text, half"
+      ],
+      [
+        "Country",
+        "select",
+        "United States of America, Canada, Mexico, United Kingdom, Other"
+      ],
+      [
+        "Step",
+        "Details"
+      ],
+      [
+        "Date of birth",
+        "date"
+      ],
+      [
+        "Social Security Number",
+        "ssn, name=ssn"
+      ],
+      [
+        "Submit",
+        "Submit"
+      ]
+    ],
+    "additionalExamples": {
+      "sign-in (unboxed, single step)": [
+        [
+          "## Sign in to your account"
+        ],
+        [
+          "Email address",
+          "email, required, autocomplete=email"
+        ],
+        [
+          "Password",
+          "password, required"
+        ],
+        [
+          "Submit",
+          "Sign in"
+        ],
+        [
+          "Footer",
+          "or / [Create an account](/en/create-account)"
+        ]
+      ],
+      "create-account (unboxed, toggles)": [
+        [
+          "## Create an account"
+        ],
+        [
+          "First name",
+          "text, half"
+        ],
+        [
+          "Last name",
+          "text, half"
+        ],
+        [
+          "Email address",
+          "email, name=email"
+        ],
+        [
+          "## Communication preferences"
+        ],
+        [
+          "Email",
+          "toggle, third, name=prefEmail"
+        ],
+        [
+          "Phone",
+          "toggle, third, name=prefPhone"
+        ],
+        [
+          "SMS",
+          "toggle, third, name=prefSms"
+        ],
+        [
+          "Submit",
+          "Submit"
+        ]
+      ],
+      "set up auto save (narrow)": [
+        [
+          "## Set up auto save"
+        ],
+        [
+          "Transfer from",
+          "select",
+          "Checking Account"
+        ],
+        [
+          "Transfer to",
+          "select",
+          "Retirement Account"
+        ],
+        [
+          "Amount",
+          "number"
+        ],
+        [
+          "Objective",
+          "checkboxes",
+          "Build emergency fund, Establish a budget, Pay off credit cards, Save for college"
+        ],
+        [
+          "Redirect",
+          "/en/dashboard/submitted-successfully"
+        ]
+      ],
+      "name change request": [
+        [
+          "## Name change request"
+        ],
+        [
+          "What is the reason for your name change?",
+          "checkboxes",
+          "Marriage, Divorce, Legal name change, First or middle name correction, Naturalization"
+        ],
+        [
+          "Identity document",
+          "file"
+        ],
+        [
+          "First name",
+          "text, half"
+        ],
+        [
+          "Middle name",
+          "text, half"
+        ],
+        [
+          "Last name",
+          "text"
+        ]
+      ],
+      "plan selection (radio cards + summary)": [
+        [
+          "Step",
+          "Coverage"
+        ],
+        [
+          "Are you looking for coverage for yourself or your family?",
+          "radio, cards, required",
+          "Myself, Family"
+        ],
+        [
+          "Step",
+          "Review"
+        ],
+        [
+          "Selected plan",
+          "summary",
+          "Health Insurance - Standard"
+        ]
+      ]
+    }
   },
-  "options": [],
-  "memberVariantIds": [
-    "v_3ad39daea42d"
+  "options": [
+    {
+      "class": "narrow",
+      "label": "Narrow"
+    },
+    {
+      "class": "unboxed",
+      "label": "Unboxed"
+    }
   ],
-  "usage": "Application pages: /en/accounts/new-account (New Account: personal, address, details), /en/credit-cards/credit-card-application (Credit Card Application: same three steps) and /en/loans/home-loan/home-loan-application (Preapproval Letter Application: personal + phone consent note, address + authorize checkbox, Upload Documents with 'Upload documents' note and three file fields).",
-  "reuseGuidance": "One block for every multi-step application: author the steps and fields per page instead of creating a new form block. Without Action or Redirect rows the submit stays client-side, shows the Thank you message and dispatches an `application-form:submit` CustomEvent (detail = field values) on the block for analytics or integrations. For a single-step form author no Step row; the progress dots and step counter are then omitted."
+  "memberVariantIds": [
+    "v_3ad39daea42d",
+    "v_3ad39daea42d-1",
+    "v_bd49fd783493"
+  ],
+  "usage": "Application pages: /en/accounts/new-account (New Account: personal, address, details), /en/credit-cards/credit-card-application (Credit Card Application: same three steps) and /en/loans/home-loan/home-loan-application (Preapproval Letter Application: personal + phone consent note, address + authorize checkbox, Upload Documents with 'Upload documents' note and three file fields). Single-step forms in the same template: /en/insurance/{health,life,vehical}-insurance (personal + address fields), /en/settings/add-external-account and /en/settings/add-external-credit-card, /en/settings/name-change-request (reason checkboxes, identity document upload, name fields), /en/child-account-application-step-1 (child/parent names with in-form sub-headings, relationship select, three consent checkboxes). Option narrow: /en/dashboard/auto-save (selects, amount, Objective checkboxes) and /en/dashboard/transfer-funds. Option unboxed: /en/sign-in (email + password) and /en/create-account (contact fields + Communication preferences toggles).",
+  "reuseGuidance": "One block for every multi-step application: author the steps and fields per page instead of creating a new form block. Without Action or Redirect rows the submit stays client-side, shows the Thank you message and dispatches an `application-form:submit` CustomEvent (detail = field values) on the block for analytics or integrations. For a single-step form author no Step row; the progress dots and step counter are then omitted.",
+  "optionGuidance": {
+    "narrow": "Compact centred single-column card (about 480px) with a full-width submit button; half/third modifiers stack full width.",
+    "unboxed": "No white panel behind the form (the section background shows), heading and buttons left-aligned, form uses the full column width - for sign-in / sign-up forms placed beside an image."
+  }
 }

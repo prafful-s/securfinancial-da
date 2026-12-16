@@ -80,6 +80,30 @@ function readSlider(element, idPart, labelText) {
   };
 }
 
+/**
+ * Annual rate (%) whose monthly payment (same formula as blocks/loan-calculator) rounds to the
+ * rendered `.loan-calculator-monthly-amount`. Among matching rates in 0.01 steps the "roundest"
+ * one wins (multiple of 0.25, then 0.05, then 0.01). Returns null when nothing matches.
+ */
+function rateFromMonthly(element, price, down, term) {
+  const shown = num(element.querySelector('.loan-calculator-monthly-amount')?.textContent);
+  const principal = (price.value ?? NaN) - (down.value ?? NaN);
+  const n = (term.value ?? NaN) * 12;
+  if (!Number.isFinite(shown) || !Number.isFinite(principal) || principal <= 0 || !(n > 0)) return null;
+  const pay = (pct) => {
+    const r = pct / 100 / 12;
+    return r === 0 ? principal / n : (principal * r) / (1 - (1 + r) ** -n);
+  };
+  const matches = [];
+  for (let i = 1; i <= 3000; i += 1) {
+    const pct = i / 100;
+    if (Math.round(pay(pct)) === Math.round(shown)) matches.push(i);
+  }
+  if (!matches.length) return null;
+  const best = [25, 5, 1].map((step) => matches.filter((i) => i % step === 0)).find((m) => m.length);
+  return best[Math.floor(best.length / 2)] / 100;
+}
+
 export default function parse(element, { document }) {
   const cfg = readHiddenConfig(element);
   element.querySelectorAll('*').forEach((el) => { if (el.isConnected && isHidden(el)) el.remove(); });
@@ -88,7 +112,13 @@ export default function parse(element, { document }) {
   const down = readSlider(element, 'down', 'down payment');
   const term = readSlider(element, 'term', 'term');
 
-  const rate = pick(cfgNum(cfg, 'interest rate', 'interest-rate', 'rate', 'interestrate'), FALLBACK.rate);
+  // The source loads the rate from a product fragment (not in the DOM); when no config rate is
+  // present, back-solve it from the page's own rendered monthly payment, then the fallback.
+  const rate = pick(
+    cfgNum(cfg, 'interest rate', 'interest-rate', 'rate', 'interestrate'),
+    rateFromMonthly(element, price, down, term),
+    FALLBACK.rate,
+  );
 
   // The matched element may be the block or its inner grid; the heading sits beside the grid.
   const root = element.closest('.loan-calculator.block') || element;

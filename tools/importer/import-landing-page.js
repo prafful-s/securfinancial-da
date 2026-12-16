@@ -233,6 +233,15 @@ export default {
       .filter((block) => block.element);
     executeTransformers('beforeTransform', main, { ...payload, pageBlocks }, lateTransformers);
 
+    // A catalog page instance can be the whole <main>/<body>: narrow it to the first element inside
+    // that matches one of the block's generic instances, so the page's sections survive parsing.
+    pageBlocks.forEach((block) => {
+      if (!['MAIN', 'BODY'].includes(block.element.tagName)) return;
+      const def = PAGE_TEMPLATE.blocks.find((b) => b.name === block.name);
+      const inner = (def?.instances || []).map((s) => { try { return block.element.querySelector(s); } catch { return null; } }).find(Boolean);
+      if (inner) block.element = inner;
+    });
+
     pageBlocks.forEach((block) => {
       if (!main.contains(block.element)) return;
       const parser = parsers[block.name];

@@ -10,7 +10,16 @@ const PAGE_TEMPLATE = {
   "urls": [
     "https://securfinancial.adobedemosystem.com/en/accounts/new-account",
     "https://securfinancial.adobedemosystem.com/en/credit-cards/credit-card-application",
-    "https://securfinancial.adobedemosystem.com/en/loans/home-loan/home-loan-application"
+    "https://securfinancial.adobedemosystem.com/en/loans/home-loan/home-loan-application",
+    "https://securfinancial.adobedemosystem.com/en/child-account-application-step-1",
+    "https://securfinancial.adobedemosystem.com/en/dashboard/auto-save",
+    "https://securfinancial.adobedemosystem.com/en/dashboard/transfer-funds",
+    "https://securfinancial.adobedemosystem.com/en/insurance/health-insurance?productId=axHhfaW%24D",
+    "https://securfinancial.adobedemosystem.com/en/insurance/life-insurance?productId=1giqnU_GK",
+    "https://securfinancial.adobedemosystem.com/en/insurance/vehical-insurance?productId=ySnyarwNY",
+    "https://securfinancial.adobedemosystem.com/en/settings/add-external-account",
+    "https://securfinancial.adobedemosystem.com/en/settings/add-external-credit-card",
+    "https://securfinancial.adobedemosystem.com/en/settings/name-change-request"
   ],
   "description": "Single-purpose page holding one multi-step application form and no other content",
   "blocks": [
@@ -19,7 +28,13 @@ const PAGE_TEMPLATE = {
       "instances": [
         "main .application-form.block",
         "main .loan-preapproval-form.block",
-        "main .new-account.block"
+        "main .new-account.block",
+        "main .child-account-application.block",
+        "main .set-up-auto-save.block",
+        "main .transfer-funds.block",
+        "main .insurance.block",
+        "main .add-external.block",
+        "main .name-change-request.block"
       ],
       "pageInstances": {
         "https://securfinancial.adobedemosystem.com/en/accounts/new-account": [
@@ -29,6 +44,33 @@ const PAGE_TEMPLATE = {
           "body > main > div.section.bg-light.application-form-container"
         ],
         "https://securfinancial.adobedemosystem.com/en/loans/home-loan/home-loan-application": [
+          "body > main"
+        ],
+        "https://securfinancial.adobedemosystem.com/en/child-account-application-step-1": [
+          "body > main"
+        ],
+        "https://securfinancial.adobedemosystem.com/en/dashboard/auto-save": [
+          "body > main"
+        ],
+        "https://securfinancial.adobedemosystem.com/en/dashboard/transfer-funds": [
+          "body > main"
+        ],
+        "https://securfinancial.adobedemosystem.com/en/insurance/health-insurance?productId=axHhfaW%24D": [
+          "body > main"
+        ],
+        "https://securfinancial.adobedemosystem.com/en/insurance/life-insurance?productId=1giqnU_GK": [
+          "body > main"
+        ],
+        "https://securfinancial.adobedemosystem.com/en/insurance/vehical-insurance?productId=ySnyarwNY": [
+          "body > main"
+        ],
+        "https://securfinancial.adobedemosystem.com/en/settings/add-external-account": [
+          "body > main"
+        ],
+        "https://securfinancial.adobedemosystem.com/en/settings/add-external-credit-card": [
+          "body > main"
+        ],
+        "https://securfinancial.adobedemosystem.com/en/settings/name-change-request": [
           "body > main"
         ]
       }
@@ -46,6 +88,19 @@ const PAGE_TEMPLATE = {
         "application-form"
       ],
       "defaultContent": []
+    },
+    {
+      "id": "dashboard-form",
+      "name": "dashboard form",
+      "selector": [
+        "main > .section.set-up-auto-save-container",
+        "main > .section.transfer-funds-container"
+      ],
+      "style": null,
+      "blocks": [
+        "application-form"
+      ],
+      "defaultContent": []
     }
   ],
   "pageCleanup": {
@@ -56,6 +111,33 @@ const PAGE_TEMPLATE = {
       "#consentModal"
     ],
     "https://securfinancial.adobedemosystem.com/en/loans/home-loan/home-loan-application": [
+      "#consentModal"
+    ],
+    "https://securfinancial.adobedemosystem.com/en/child-account-application-step-1": [
+      "#consentModal"
+    ],
+    "https://securfinancial.adobedemosystem.com/en/dashboard/auto-save": [
+      "#consentModal"
+    ],
+    "https://securfinancial.adobedemosystem.com/en/dashboard/transfer-funds": [
+      "#consentModal"
+    ],
+    "https://securfinancial.adobedemosystem.com/en/insurance/health-insurance?productId=axHhfaW%24D": [
+      "#consentModal"
+    ],
+    "https://securfinancial.adobedemosystem.com/en/insurance/life-insurance?productId=1giqnU_GK": [
+      "#consentModal"
+    ],
+    "https://securfinancial.adobedemosystem.com/en/insurance/vehical-insurance?productId=ySnyarwNY": [
+      "#consentModal"
+    ],
+    "https://securfinancial.adobedemosystem.com/en/settings/add-external-account": [
+      "#consentModal"
+    ],
+    "https://securfinancial.adobedemosystem.com/en/settings/add-external-credit-card": [
+      "#consentModal"
+    ],
+    "https://securfinancial.adobedemosystem.com/en/settings/name-change-request": [
       "#consentModal"
     ]
   }
@@ -140,6 +222,15 @@ export default {
       .map((block, i) => ({ ...block, element: document.querySelector(`[data-excat-block="${i}"]`) }))
       .filter((block) => block.element);
     executeTransformers('beforeTransform', main, { ...payload, pageBlocks }, lateTransformers);
+
+    // A catalog page instance can be the whole <main>/<body>: narrow it to the first element inside
+    // that matches one of the block's generic instances, so the page's sections survive parsing.
+    pageBlocks.forEach((block) => {
+      if (!['MAIN', 'BODY'].includes(block.element.tagName)) return;
+      const def = PAGE_TEMPLATE.blocks.find((b) => b.name === block.name);
+      const inner = (def?.instances || []).map((s) => { try { return block.element.querySelector(s); } catch { return null; } }).find(Boolean);
+      if (inner) block.element = inner;
+    });
 
     pageBlocks.forEach((block) => {
       if (!main.contains(block.element)) return;

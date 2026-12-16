@@ -145,6 +145,97 @@ main > .section > .hero-promo-wrapper {
 }
 
 /*
+ * text-only banner looks (no product image cell): centred heading + text over the
+ * section background (source .section-has-bg .cards li.cards-card--alignment-center).
+ * - with a CTA: white card (new-account-form-submitted "Return to Homepage")
+ * - without a CTA: transparent card, white text, 1200px banner (settings)
+ */
+.hero-promo.hero-promo-no-media .hero-promo-content {
+  padding: 20px;
+  text-align: center;
+}
+
+.hero-promo.hero-promo-no-media .hero-promo-content :is(h1, h2, h3, h4, h5, h6) {
+  margin: 0;
+  padding: 0;
+  font-family: var(--brand-heading-font-family, 'Adobe Clean Bold', roboto-condensed, roboto-condensed-fallback, sans-serif);
+}
+
+.hero-promo.hero-promo-no-media .hero-promo-content p {
+  margin: 10px 0;
+  font-size: 18px;
+  line-height: 26px;
+}
+
+/* source: 144px section padding + 10px list padding (+15px card margin on mobile) */
+.hero-promo.hero-promo-no-media:has(.hero-promo-content a) {
+  padding: 172px 0 169px;
+}
+
+.hero-promo.hero-promo-no-media:has(.hero-promo-content a) .hero-promo-content {
+  background-color: var(--brand-background-color, #fff);
+  color: var(--brand-text-color, #131313);
+}
+
+.hero-promo.hero-promo-no-media:has(.hero-promo-content a) .hero-promo-content :is(h1, h2, h3, h4, h5, h6) {
+  font-size: var(--brand-heading-font-size-xl, 36px);
+  font-weight: 700;
+  line-height: 54px;
+  color: var(--brand-text-color, #131313);
+}
+
+.hero-promo.hero-promo-no-media:has(.hero-promo-content a) .hero-promo-content p {
+  color: var(--brand-text-color, #131313);
+}
+
+/* source: 75.6px CTA row (the button's block-level chevron drops its baseline 6px) */
+.hero-promo.hero-promo-no-media:has(.hero-promo-content a) .hero-promo-content p.button-wrapper {
+  margin: 0;
+  padding-bottom: 6px;
+  line-height: 26px;
+}
+
+/* source: 128px section padding + 10px list padding (+15px card margin on mobile) */
+.hero-promo.hero-promo-no-media:not(:has(.hero-promo-content a)) {
+  padding: 156px 0 153px;
+}
+
+.hero-promo.hero-promo-no-media:not(:has(.hero-promo-content a)) .hero-promo-inner {
+  padding: 0 16px;
+}
+
+.hero-promo.hero-promo-no-media:not(:has(.hero-promo-content a)) .hero-promo-content :is(h1, h2, h3, h4, h5, h6) {
+  font-size: var(--brand-heading-font-size-xxl, 39px);
+  font-weight: 900;
+  line-height: 58.5px;
+}
+
+@media (width >= 900px) {
+  .hero-promo.hero-promo-no-media:has(.hero-promo-content a) {
+    padding: 154px 0;
+  }
+
+  .hero-promo.hero-promo-no-media:has(.hero-promo-content a) .hero-promo-content :is(h1, h2, h3, h4, h5, h6) {
+    padding: 28.8px 0 9px;
+  }
+
+  /* source: the banner (and its background) is the 1200px section, not full bleed */
+  .hero-promo.hero-promo-no-media:not(:has(.hero-promo-content a)) {
+    max-width: var(--brand-content-max-width, 1200px);
+    margin: 0 auto;
+    padding: 138px 0;
+  }
+
+  .hero-promo.hero-promo-no-media:not(:has(.hero-promo-content a)) .hero-promo-inner {
+    padding: 0 32px;
+  }
+
+  .hero-promo.hero-promo-no-media:not(:has(.hero-promo-content a)) .hero-promo-content :is(h1, h2, h3, h4, h5, h6) {
+    padding: 31.2px 0 9.75px;
+  }
+}
+
+/*
  * image-left look: app-download banner (source .section-has-bg .cards li.image-left.transparant-bg).
  * Scoped to banners without a CTA link so image-left product-card banners (heading, text,
  * "Apply Now") keep the default look above.
@@ -203,5 +294,123 @@ main > .section > .hero-promo-wrapper {
 @media (prefers-reduced-motion: reduce) {
   .hero-promo picture:hover::before {
     animation: none;
+  }
+}
+
+/*
+ * image-left product banner with a benefits list (insurance "Life Insurance"):
+ * the photo sits flush in the banner, top-aligned with no inset, beside a 24px-padded body
+ * (source .section-has-bg .product-card-layout-side-by-side, 544px image | 592px body).
+ * Scoped to image-left banners with a CTA and a list so the loan banners keep their look.
+ */
+@media (width >= 900px) {
+  .hero-promo.image-left:has(.hero-promo-content a):has(.hero-promo-content ul) {
+    padding: 0;
+  }
+
+  .hero-promo.image-left:has(.hero-promo-content a):has(.hero-promo-content ul) .hero-promo-inner {
+    grid-template-columns: minmax(0, 544fr) minmax(0, 592fr);
+  }
+
+  .hero-promo.image-left:has(.hero-promo-content a):has(.hero-promo-content ul) .hero-promo-media {
+    padding-left: 0;
+  }
+
+  .hero-promo.image-left:has(.hero-promo-content a):has(.hero-promo-content ul) .hero-promo-content {
+    padding-right: 24px;
+  }
+}
+
+/*
+ * text-only banners: an emphasised paragraph renders regular weight
+ * (source .cards .cards-card-body p > strong is 500); CTA buttons are untouched
+ */
+.hero-promo.hero-promo-no-media .hero-promo-content p:not(.button-wrapper) > strong:not(:has(a)) {
+  font-weight: 500;
+}
+
+/*
+ * cta-right look: dashboard welcome banner (source .section-has-bg.action-button-container,
+ * 70% columns heading stack | 30% CTA column). Dark headings left-aligned straight on the
+ * background photo, no card, no overlay. Mobile stacks headings then the CTA.
+ */
+.hero-promo.cta-right.hero-promo-no-media:has(.hero-promo-content a) {
+  padding: 12px 0;
+}
+
+.hero-promo.cta-right.hero-promo-no-media:has(.hero-promo-content a) .hero-promo-inner {
+  padding: 0 15px;
+}
+
+.hero-promo.cta-right.hero-promo-no-media:has(.hero-promo-content a) .hero-promo-content {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  padding: 20px 0;
+  background-color: transparent;
+  text-align: start;
+}
+
+.hero-promo.cta-right.hero-promo-no-media:has(.hero-promo-content a) .hero-promo-content :is(h1, h2, h3, h4, h5, h6) {
+  margin: 0;
+  padding: 0;
+  font-weight: 600;
+}
+
+/* source: the h1 text is a <strong> inside the heading (900) */
+.hero-promo.cta-right.hero-promo-no-media:has(.hero-promo-content a) .hero-promo-content h1 {
+  font-size: var(--brand-heading-font-size-xxl, 39px);
+  font-weight: 900;
+  line-height: 58.5px;
+}
+
+.hero-promo.cta-right.hero-promo-no-media:has(.hero-promo-content a) .hero-promo-content p.button-wrapper {
+  margin: 0;
+  padding: 0;
+  line-height: 0;
+}
+
+@media (width >= 900px) {
+  /* source: 1200px banner (photo included), 24px padding, CTA column centred */
+  .hero-promo.cta-right.hero-promo-no-media:has(.hero-promo-content a) {
+    max-width: var(--brand-content-max-width, 1200px);
+    margin: 0 auto;
+    padding: 24px 0;
+  }
+
+  .hero-promo.cta-right.hero-promo-no-media:has(.hero-promo-content a) .hero-promo-inner {
+    padding: 0;
+  }
+
+  /* source: 776px text column at x+32, 296px CTA column 88px to its right (1200px banner) */
+  .hero-promo.cta-right.hero-promo-no-media:has(.hero-promo-content a) .hero-promo-content {
+    grid-template-columns: minmax(0, 776fr) minmax(0, 296fr);
+    column-gap: 88px;
+    padding: 0 8px 0 32px;
+  }
+
+  .hero-promo.cta-right.hero-promo-no-media:has(.hero-promo-content a) .hero-promo-content > :not(.button-wrapper, .prosemirror-editor),
+  .hero-promo.cta-right.hero-promo-no-media:has(.hero-promo-content a) .hero-promo-content > .prosemirror-editor:not(:has(.button-wrapper)) {
+    grid-column: 1;
+  }
+
+  .hero-promo.cta-right.hero-promo-no-media:has(.hero-promo-content a) .hero-promo-content > p.button-wrapper,
+  .hero-promo.cta-right.hero-promo-no-media:has(.hero-promo-content a) .hero-promo-content > .prosemirror-editor:has(.button-wrapper) {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    align-self: center;
+  }
+
+  .hero-promo.cta-right.hero-promo-no-media:has(.hero-promo-content a) .hero-promo-content h2 {
+    padding: 28.8px 0 9px;
+  }
+
+  .hero-promo.cta-right.hero-promo-no-media:has(.hero-promo-content a) .hero-promo-content h1 {
+    padding: 31.2px 0 9.75px;
+  }
+
+  /* source: 77px CTA box (the pill's baseline line box adds 7.4px below its 10px margin) */
+  .hero-promo.cta-right.hero-promo-no-media:has(.hero-promo-content a) .hero-promo-content p.button-wrapper {
+    padding-bottom: 7.4px;
   }
 }

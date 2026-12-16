@@ -1,3 +1,12 @@
 https://securfinancial.adobedemosystem.com/en/accounts/new-account
 https://securfinancial.adobedemosystem.com/en/credit-cards/credit-card-application
 https://securfinancial.adobedemosystem.com/en/loans/home-loan/home-loan-application
+https://securfinancial.adobedemosystem.com/en/child-account-application-step-1
+https://securfinancial.adobedemosystem.com/en/dashboard/auto-save
+https://securfinancial.adobedemosystem.com/en/dashboard/transfer-funds
+https://securfinancial.adobedemosystem.com/en/insurance/health-insurance?productId=axHhfaW%24D
+https://securfinancial.adobedemosystem.com/en/insurance/life-insurance?productId=1giqnU_GK
+https://securfinancial.adobedemosystem.com/en/insurance/vehical-insurance?productId=ySnyarwNY
+https://securfinancial.adobedemosystem.com/en/settings/add-external-account
+https://securfinancial.adobedemosystem.com/en/settings/add-external-credit-card
+https://securfinancial.adobedemosystem.com/en/settings/name-change-request

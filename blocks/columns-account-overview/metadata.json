@@ -1,0 +1,30 @@
+{
+  "variantName": "columns-account-overview",
+  "baseBlock": "columns",
+  "canonicalModel": "standalone",
+  "visualCharacteristics": {
+    "colorScheme": "light",
+    "density": "moderate",
+    "hasGrid": true,
+    "imagePattern": "noimg",
+    "structure": "text + heading + link + image",
+    "purpose": "dashboard account strip: balance label and amount, quick-action links, the payment card image and card action links side by side"
+  },
+  "contentPattern": {
+    "structure": "one row per strip, one cell per column (typically four). Each cell is recognised by its content: a cell with a heading is the balance (a label paragraph such as **Balance** plus the amount as a heading, e.g. # $12,920.00); a cell holding only links is an action list (one link per paragraph or a bullet list; links render as text links with a chevron even if authored bold/italic as buttons); a cell holding only an image is the card image; any other cell is plain text. Desktop shows one column per cell, tablet two, mobile stacks",
+    "rows": [
+      [
+        "**Balance** / # $12,920.00",
+        "[Transfer Funds](/en/dashboard/transfer-funds) / [Set up auto save](/en/dashboard/auto-save)",
+        "(card image)",
+        "[Block card](#) / [Pay off the card](#) / [Card settings](#)"
+      ]
+    ]
+  },
+  "options": [],
+  "memberVariantIds": [
+    "v_5dec3fd3a570"
+  ],
+  "usage": "Dashboard (/en/dashboard): the account overview strip below the greeting - Balance $12,920.00, Transfer Funds and Set up auto save links, the SecurFinancial VISA card image, and Block card / Pay off the card / Card settings links.",
+  "reuseGuidance": "Use for an account summary strip mixing a figure, link lists and an image in one row. For marketing image + text teasers use columns-teaser; for product comparisons use columns-product."
+}

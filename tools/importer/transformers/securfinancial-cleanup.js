@@ -146,6 +146,16 @@ export default function transform(hookName, element, payload) {
       });
     });
 
+    // Source action buttons in default content (button-container default-button / cta-button)
+    // stay buttons: EDS makes a lone bold link a primary button.
+    safeQueryAll(element, '.button-container.default-button a.button, .button-container.cta-button a.button')
+      .forEach((a) => {
+        if (a.closest('table') || a.closest('strong')) return;
+        const strong = document.createElement('strong');
+        a.replaceWith(strong);
+        strong.append(a);
+      });
+
     // Same-site absolute links become site-relative (keeps query and hash).
     safeQueryAll(element, 'a[href]').forEach((a) => {
       const href = a.getAttribute('href');

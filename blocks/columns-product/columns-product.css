@@ -238,3 +238,54 @@ main > .section > .columns-product-wrapper:has(.columns-product-media, .columns-
     padding: 24px 24px 35px 0;
   }
 }
+
+/*
+ * ---------- dashboard info row (two label / value columns, no headings or images) ----------
+ * Source columns-2-cols ("Primary account / My card"): same label-over-value cells as the
+ * key-facts strip; the source section insets them 15.6px on mobile instead of 24px.
+ */
+.columns-product.columns-product-2-cols:not(:has(h2, h3, picture)) {
+  margin: 0 -8px;
+}
+
+@media (width >= 900px) {
+  .columns-product.columns-product-2-cols:not(:has(h2, h3, picture)) {
+    margin: 0;
+  }
+
+  .columns-product.columns-product-2-cols:not(:has(h2, h3, picture)) .columns-product-row {
+    align-items: center;
+  }
+}
+
+/*
+ * ---------- promo image pair (every cell is an image) ----------
+ * Source dashboard section-horizontal-widths: two 50% columns 24px apart, each inset by the
+ * section gutter (24px mobile / 32px desktop), images at their natural ratio, centred
+ * vertically; each picture sits in a body paragraph (0.8em / 0.25em margins + line gap).
+ */
+.columns-product:not(:has(.columns-product-item)) .columns-product-row:has(.columns-product-img-col) {
+  grid-template-columns: repeat(2, calc(50% - 24px));
+  column-gap: 72px;
+  align-items: center;
+}
+
+.columns-product:not(:has(.columns-product-item)) .columns-product-img-col {
+  padding: 12.8px 0 11.6px;
+}
+
+.columns-product:not(:has(.columns-product-item)) .columns-product-img-col img {
+  aspect-ratio: auto;
+}
+
+@media (width >= 900px) {
+  .columns-product:not(:has(.columns-product-item)) .columns-product-row:has(.columns-product-img-col) {
+    grid-template-columns: repeat(2, calc(50% - 32px));
+    column-gap: 88px;
+    padding: 0 32px;
+  }
+
+  .columns-product:not(:has(.columns-product-item)) .columns-product-img-col {
+    padding: 14.4px 0 12.3px;
+  }
+}

@@ -9,6 +9,10 @@
  *   row 2 = [product image] | [h2, text, list, CTA]
  * Option: source `reverse-position` puts the image right = block default;
  * without it the image is on the left -> `image-left`.
+ * Also handles (see parseCtaBanner): a .section-has-bg columns section with headings
+ * and an action-button CTA but no product-card / cards (/en/dashboard welcome banner)
+ * -> `hero-promo (cta-right)`: row 1 = background image, row 2 = headings (source
+ * levels kept) + CTA.
  */
 function isHidden(el) {
   return /display\s*:\s*none/i.test(el.getAttribute('style') || '')
@@ -83,8 +87,37 @@ function parseCardsBanner(element, document, cardLi) {
   else cells.push([content]);
 
   const imageRight = element.classList.contains('reverse-position') || cardLi.classList.contains('image-right');
-  const name = imageRight ? 'hero-promo' : 'hero-promo (image-left)';
+  // Text-only banners (submitted confirmations, /en/settings) have no photo, so no image side.
+  const name = (imageRight || !photo) ? 'hero-promo' : 'hero-promo (image-left)';
   const block = WebImporter.Blocks.createBlock(document, { name, cells });
+  element.replaceWith(block);
+}
+
+/**
+ * Single-row CTA banner: .section-has-bg section with columns holding headings
+ * (left) and an action-button CTA (right), e.g. /en/dashboard welcome banner.
+ * Headings keep their source level (the h1 is the page's only h1); inner
+ * <strong> is dropped.
+ */
+function parseCtaBanner(element, document) {
+  const bg = backgroundImage(element, document);
+  const content = [];
+  element.querySelectorAll('h1, h2, h3, h4, h5, h6').forEach((h) => {
+    if (h.closest('.action-button, .button-container')) return;
+    const text = h.textContent.trim();
+    if (!text) return;
+    const heading = document.createElement(h.tagName.toLowerCase());
+    heading.textContent = text;
+    content.push(heading);
+  });
+  element.querySelectorAll('.button-container').forEach((bc) => {
+    if (bc.querySelector('a')) content.push(buildCta(bc, document));
+  });
+
+  const cells = [];
+  if (bg) cells.push([bg]);
+  cells.push([content]);
+  const block = WebImporter.Blocks.createBlock(document, { name: 'hero-promo (cta-right)', cells });
   element.replaceWith(block);
 }
 
@@ -98,6 +131,12 @@ export default function parse(element, { document }) {
     const cardLi = element.querySelector('.cards-wrapper .cards > ul > li, .cards.block > ul > li');
     if (cardLi) {
       parseCardsBanner(element, document, cardLi);
+      return;
+    }
+    // CTA banner path: background section with an action-button CTA, no cards.
+    if (element.classList.contains('section-has-bg')
+      && element.querySelector('.action-button .button-container a, .button-container a')) {
+      parseCtaBanner(element, document);
       return;
     }
   }

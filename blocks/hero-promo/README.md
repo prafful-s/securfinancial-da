@@ -13,6 +13,7 @@ Single block table. Content: row 1 (optional): a single cell with only the backg
 | Variation | Option class |
 | --- | --- |
 | Image Left | `image-left` |
+| CTA Right (text left, CTA right in a single-row banner over the background image; no product image) | `cta-right` |
 
 ## Universal Editor fields
 

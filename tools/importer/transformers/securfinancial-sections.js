@@ -25,6 +25,8 @@ const TOP_SPACING = {
 const BOTTOM_SPACING = {
   'section-small': 'spacing-bottom-small',
 };
+// Emitted only when source sections actually touch (see effectiveStyle).
+const BOTTOM_NONE = 'spacing-bottom-none';
 
 function findSectionElement(document, section) {
   const selectors = Array.isArray(section.selector) ? section.selector : [section.selector];
@@ -58,8 +60,22 @@ function effectiveStyle(section, el) {
   if (!hasContent(el)) return '';
   const tokens = splitTokens(section.style);
   const src = findSpacingSource(el);
-  const top = TOP_SPACING[(src.getAttribute('data-sec-spacing') || '').trim()];
-  const bottom = BOTTOM_SPACING[(src.getAttribute('data-sec-spacing-bottom') || '').trim()];
+  // The source's first section top spacing only clears its fixed header (ours is in-flow).
+  const isFirstSourceSection = src.parentElement
+    && [...src.parentElement.children].find((c) => c.classList && c.classList.contains('section')) === src;
+  const top = isFirstSourceSection ? undefined : TOP_SPACING[(src.getAttribute('data-sec-spacing') || '').trim()];
+  const bottomAttr = (src.getAttribute('data-sec-spacing-bottom') || '').trim();
+  let bottom = BOTTOM_SPACING[bottomAttr];
+  // Source sections only touch when this one has no bottom margin AND the next
+  // source section adds no top spacing of its own (absent or section-none).
+  if (!bottom && bottomAttr === 'section-none') {
+    let next = src.nextElementSibling;
+    while (next && !(next.classList && next.classList.contains('section'))) next = next.nextElementSibling;
+    if (next) {
+      const nextTop = (next.getAttribute('data-sec-spacing') || '').trim();
+      if (!next.hasAttribute('data-sec-spacing') || nextTop === 'section-none') bottom = BOTTOM_NONE;
+    }
+  }
   [top, bottom].forEach((t) => { if (t) tokens.push(t); });
   return [...new Set(tokens)].join(', ');
 }

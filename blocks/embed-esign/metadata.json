@@ -1,0 +1,35 @@
+{
+  "variantName": "embed-esign",
+  "baseBlock": "embed",
+  "canonicalModel": "standalone",
+  "visualCharacteristics": {
+    "colorScheme": "light",
+    "density": "minimal",
+    "hasGrid": false,
+    "imagePattern": "noimg",
+    "structure": "iframe",
+    "purpose": "full-width Adobe Acrobat Sign signing form embedded in a lazily loaded iframe"
+  },
+  "contentPattern": {
+    "structure": "first row: the link to the signing form (an Adobe Acrobat Sign web form / esignWidget URL; a bare URL or `URL | <link>` also works). Optional rows: `Height | <number>` (pixels, or a value with px/vh/rem, default 800px; capped at 85vh on mobile) and `Title | <text>` (accessible iframe title, default 'Sign document'). The frame loads when the block nears the viewport; until it has loaded the link is shown as an 'opens in a new window' fallback",
+    "rows": [
+      [
+        "[Sign the name change request](https://adobe.na1.adobesign.com/public/esignWidget?wid=...)"
+      ],
+      [
+        "Height",
+        "900"
+      ],
+      [
+        "Title",
+        "Name change request - Adobe Acrobat Sign"
+      ]
+    ]
+  },
+  "options": [],
+  "memberVariantIds": [
+    "v_8588ba528b6d"
+  ],
+  "usage": "/en/settings/sign-name-change-request: the Adobe Acrobat Sign 'SecurFinancial - Name Change Request' web form.",
+  "reuseGuidance": "Use for any e-signature or third-party web form that must be shown in an iframe. Use embed for video and social embeds. The third-party origin (e.g. https://*.adobesign.com) must be allowed by the site's Content-Security-Policy frame-src/child-src if a CSP is set."
+}

@@ -97,3 +97,170 @@
     padding-left: 4.1667%;
   }
 }
+
+/*
+ * link-cards look (settings): full-width tinted cards with heading, text and a "Start Now" CTA,
+ * no benefits list (source .cards li.cards-card--custom-bg.cards-card--alignment-left).
+ * Scoped to card sets without a list so the account cards above stay unchanged.
+ */
+.cards-account:not(:has(.cards-account-card-body ul)) {
+  margin: 0 -8px;
+}
+
+/* source: 10px list padding + 15px card margin (+3px inline-flex line offset) on mobile */
+.cards-account:not(:has(.cards-account-card-body ul)) .cards-account-list {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 53px;
+  align-items: stretch;
+  padding: 28px 0 25px;
+}
+
+.cards-account:not(:has(.cards-account-card-body ul)) .cards-account-card {
+  border: 0;
+  border-radius: 0;
+  background-color: rgb(245 250 252);
+  box-shadow: none;
+}
+
+.cards-account:not(:has(.cards-account-card-body ul)) .cards-account-card-body {
+  display: block;
+}
+
+.cards-account:not(:has(.cards-account-card-body ul)) .cards-account-card-body h3 {
+  margin: 0;
+  padding: 0;
+  font-family: var(--brand-heading-font-family, 'Adobe Clean Bold', roboto-condensed, roboto-condensed-fallback, sans-serif);
+  font-size: var(--brand-heading-font-size-xl, 36px);
+  font-weight: 700;
+  line-height: 54px;
+}
+
+.cards-account:not(:has(.cards-account-card-body ul)) .cards-account-card-body p {
+  margin: 10px 0;
+  font-family: var(--brand-body-font-family, 'Adobe Clean', roboto, roboto-fallback, sans-serif);
+  font-size: 18px;
+  line-height: 26px;
+}
+
+/* source: 75.6px CTA row (the button's block-level chevron drops its baseline 6px) */
+.cards-account:not(:has(.cards-account-card-body ul)) .cards-account-card-body p:has(a.button) {
+  margin: 0;
+  padding-bottom: 6px;
+}
+
+@media (width >= 600px) {
+  .cards-account:not(:has(.cards-account-card-body ul)) .cards-account-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (width >= 900px) {
+  /* source: cards span the 1200px section content box (1136px) */
+  .cards-account:not(:has(.cards-account-card-body ul)) {
+    margin: 0 32px;
+  }
+
+  .cards-account:not(:has(.cards-account-card-body ul)) .cards-account-list {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+    padding: 10px 0;
+  }
+
+  .cards-account:not(:has(.cards-account-card-body ul)) .cards-account-card-body h3 {
+    padding: 28.8px 0 9px;
+  }
+}
+
+/*
+ * product-image look (loans): compact stacked product cards with a 16:9 image on top,
+ * heading and CTA, the description hidden (source .product-card-layout-compact-stacked-card
+ * .product-card-hide-description .product-card-add-border). Scoped to card sets with an
+ * image cell; `.block` lifts these rules over the link-cards look above, which also
+ * matches card sets without a list.
+ */
+.cards-account.block:has(.cards-account-card-image) {
+  margin: 0;
+}
+
+/* source: 20px wrapper padding around every card */
+.cards-account.block:has(.cards-account-card-image) .cards-account-list {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+  padding: 20px;
+}
+
+.cards-account.block:has(.cards-account-card-image) .cards-account-card {
+  border: 1px solid rgb(220 220 220);
+  border-radius: 4px;
+  background-color: transparent;
+  box-shadow: rgb(0 0 0 / 6.3%) 0 3px 20px 0;
+}
+
+.cards-account.block:has(.cards-account-card-image) .cards-account-card-image {
+  overflow: hidden;
+}
+
+.cards-account.block:has(.cards-account-card-image) .cards-account-card-image img {
+  aspect-ratio: 16 / 9;
+  object-fit: contain;
+}
+
+.cards-account.block:has(.cards-account-card-image) .cards-account-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 20px;
+}
+
+.cards-account.block:has(.cards-account-card-image) .cards-account-card-body h3 {
+  margin: 0;
+  padding: 0 0 6px;
+  font-family: var(--black-font-family, 'Adobe Clean Black', roboto, roboto-fallback, sans-serif);
+  font-size: 24px;
+  font-weight: 800;
+  line-height: 30px;
+}
+
+/* source hides the card description; heading and CTA stay */
+.cards-account.block:has(.cards-account-card-image) .cards-account-card-body p:not(:has(a.button)) {
+  display: none;
+}
+
+/* source CTA row: the button's block-level chevron drops its baseline below the pill */
+.cards-account.block:has(.cards-account-card-image) .cards-account-card-body p:has(a.button) {
+  margin: 12.8px 0 4px;
+  padding: 0 0 6px;
+  font-size: 16px;
+  line-height: 25.6px;
+}
+
+@media (width >= 600px) {
+  .cards-account.block:has(.cards-account-card-image) .cards-account-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (width >= 900px) {
+  .cards-account.block:has(.cards-account-card-image) {
+    margin: 0;
+  }
+
+  /* source: four cards in a row, each in a 20px-padded column 24px apart */
+  .cards-account.block:has(.cards-account-card-image) .cards-account-list {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 64px;
+    padding: 20px;
+  }
+
+  .cards-account.block:has(.cards-account-card-image) .cards-account-card-body h3 {
+    padding: 0 0 6px;
+  }
+
+  .cards-account.block:has(.cards-account-card-image) .cards-account-card-body p:has(a.button) {
+    margin: 14.4px 0 4.5px;
+    padding-bottom: 7.8px;
+    font-size: 18px;
+    line-height: 28.8px;
+  }
+}

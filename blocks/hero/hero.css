@@ -626,3 +626,8 @@ main .hero a.button.primary:focus-visible::after {
     margin-left: 0;
   }
 }
+
+/* eyebrow heading over the image (loans): source h4 is 22px with a 1.25 line height */
+.hero.image-background-text-left h4 {
+  line-height: 1.25;
+}

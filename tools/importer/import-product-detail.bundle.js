@@ -151,8 +151,28 @@ var CustomImportScript = (() => {
     if (photo) cells.push([photo, content]);
     else cells.push([content]);
     const imageRight = element.classList.contains("reverse-position") || cardLi.classList.contains("image-right");
-    const name = imageRight ? "hero-promo" : "hero-promo (image-left)";
+    const name = imageRight || !photo ? "hero-promo" : "hero-promo (image-left)";
     const block = WebImporter.Blocks.createBlock(document, { name, cells });
+    element.replaceWith(block);
+  }
+  function parseCtaBanner(element, document) {
+    const bg = backgroundImage(element, document);
+    const content = [];
+    element.querySelectorAll("h1, h2, h3, h4, h5, h6").forEach((h) => {
+      if (h.closest(".action-button, .button-container")) return;
+      const text = h.textContent.trim();
+      if (!text) return;
+      const heading = document.createElement(h.tagName.toLowerCase());
+      heading.textContent = text;
+      content.push(heading);
+    });
+    element.querySelectorAll(".button-container").forEach((bc) => {
+      if (bc.querySelector("a")) content.push(buildCta(bc, document));
+    });
+    const cells = [];
+    if (bg) cells.push([bg]);
+    cells.push([content]);
+    const block = WebImporter.Blocks.createBlock(document, { name: "hero-promo (cta-right)", cells });
     element.replaceWith(block);
   }
   function parse2(element, { document }) {
@@ -166,6 +186,10 @@ var CustomImportScript = (() => {
       const cardLi = element.querySelector(".cards-wrapper .cards > ul > li, .cards.block > ul > li");
       if (cardLi) {
         parseCardsBanner(element, document, cardLi);
+        return;
+      }
+      if (element.classList.contains("section-has-bg") && element.querySelector(".action-button .button-container a, .button-container a")) {
+        parseCtaBanner(element, document);
         return;
       }
     }
@@ -246,6 +270,23 @@ var CustomImportScript = (() => {
     });
     return { image, content };
   }
+  function imageItems(element) {
+    const items = [...element.children].filter((c) => !isHidden3(c) && c.tagName !== "PICTURE");
+    if (items.length < 2) return [];
+    const ok = items.every((c) => c.querySelector("picture, img") && !c.textContent.trim());
+    return ok ? items : [];
+  }
+  function imageCell(item, document) {
+    return [...item.querySelectorAll("picture, img")].filter((img) => !(img.tagName === "IMG" && img.closest("picture"))).map((img) => {
+      const a = img.closest("a");
+      if (!a || !item.contains(a)) return img;
+      const link = document.createElement("a");
+      link.href = a.getAttribute("href");
+      if (a.getAttribute("title")) link.title = a.getAttribute("title");
+      link.append(img);
+      return link;
+    });
+  }
   function parse3(element, { document }) {
     element.querySelectorAll('[style], [class*="-config"]').forEach((el) => {
       if (isHidden3(el)) el.remove();
@@ -283,6 +324,8 @@ var CustomImportScript = (() => {
         const { image, content } = cardParts(card, document);
         return image ? [image, ...content] : content;
       }));
+    } else if (imageItems(element).length) {
+      cells.push(imageItems(element).map((item) => imageCell(item, document)));
     } else {
       cells.push([[...element.children].filter((c) => !isHidden3(c))]);
     }
@@ -402,6 +445,12 @@ var CustomImportScript = (() => {
           }
         });
       });
+      safeQueryAll(element, ".button-container.default-button a.button, .button-container.cta-button a.button").forEach((a) => {
+        if (a.closest("table") || a.closest("strong")) return;
+        const strong = document.createElement("strong");
+        a.replaceWith(strong);
+        strong.append(a);
+      });
       safeQueryAll(element, "a[href]").forEach((a) => {
         const href = a.getAttribute("href");
         try {
@@ -427,6 +476,7 @@ var CustomImportScript = (() => {
   var BOTTOM_SPACING = {
     "section-small": "spacing-bottom-small"
   };
+  var BOTTOM_NONE = "spacing-bottom-none";
   function findSectionElement(document, section) {
     const selectors = Array.isArray(section.selector) ? section.selector : [section.selector];
     for (const sel of selectors) {
@@ -455,8 +505,18 @@ var CustomImportScript = (() => {
     if (!hasContent(el)) return "";
     const tokens = splitTokens(section.style);
     const src = findSpacingSource(el);
-    const top = TOP_SPACING[(src.getAttribute("data-sec-spacing") || "").trim()];
-    const bottom = BOTTOM_SPACING[(src.getAttribute("data-sec-spacing-bottom") || "").trim()];
+    const isFirstSourceSection = src.parentElement && [...src.parentElement.children].find((c) => c.classList && c.classList.contains("section")) === src;
+    const top = isFirstSourceSection ? void 0 : TOP_SPACING[(src.getAttribute("data-sec-spacing") || "").trim()];
+    const bottomAttr = (src.getAttribute("data-sec-spacing-bottom") || "").trim();
+    let bottom = BOTTOM_SPACING[bottomAttr];
+    if (!bottom && bottomAttr === "section-none") {
+      let next = src.nextElementSibling;
+      while (next && !(next.classList && next.classList.contains("section"))) next = next.nextElementSibling;
+      if (next) {
+        const nextTop = (next.getAttribute("data-sec-spacing") || "").trim();
+        if (!next.hasAttribute("data-sec-spacing") || nextTop === "section-none") bottom = BOTTOM_NONE;
+      }
+    }
     [top, bottom].forEach((t) => {
       if (t) tokens.push(t);
     });
@@ -746,6 +806,18 @@ var CustomImportScript = (() => {
       if (!params.targets) markPageTargets(payload);
       const pageBlocks = params.targets.blocks.map((block, i) => __spreadProps(__spreadValues({}, block), { element: document.querySelector(`[data-excat-block="${i}"]`) })).filter((block) => block.element);
       executeTransformers("beforeTransform", main, __spreadProps(__spreadValues({}, payload), { pageBlocks }), lateTransformers);
+      pageBlocks.forEach((block) => {
+        if (!["MAIN", "BODY"].includes(block.element.tagName)) return;
+        const def = PAGE_TEMPLATE.blocks.find((b) => b.name === block.name);
+        const inner = ((def == null ? void 0 : def.instances) || []).map((s) => {
+          try {
+            return block.element.querySelector(s);
+          } catch (e) {
+            return null;
+          }
+        }).find(Boolean);
+        if (inner) block.element = inner;
+      });
       pageBlocks.forEach((block) => {
         if (!main.contains(block.element)) return;
         const parser = parsers[block.name];

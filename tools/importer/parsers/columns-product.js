@@ -58,6 +58,32 @@ function cardParts(card, document) {
   return { image, content };
 }
 
+/**
+ * Image strip items: visible direct children of the section that hold an image and no text
+ * (e.g. /en/dashboard `.section-horizontal-widths` with two 50% picture columns).
+ * Returns [] unless every visible child qualifies, so other shapes never match.
+ */
+function imageItems(element) {
+  const items = [...element.children].filter((c) => !isHidden(c) && c.tagName !== 'PICTURE');
+  if (items.length < 2) return [];
+  const ok = items.every((c) => c.querySelector('picture, img') && !c.textContent.trim());
+  return ok ? items : [];
+}
+
+function imageCell(item, document) {
+  return [...item.querySelectorAll('picture, img')]
+    .filter((img) => !(img.tagName === 'IMG' && img.closest('picture')))
+    .map((img) => {
+      const a = img.closest('a');
+      if (!a || !item.contains(a)) return img;
+      const link = document.createElement('a');
+      link.href = a.getAttribute('href');
+      if (a.getAttribute('title')) link.title = a.getAttribute('title');
+      link.append(img);
+      return link;
+    });
+}
+
 export default function parse(element, { document }) {
   element.querySelectorAll('[style], [class*="-config"]').forEach((el) => { if (isHidden(el)) el.remove(); });
 
@@ -101,6 +127,9 @@ export default function parse(element, { document }) {
       const { image, content } = cardParts(card, document);
       return image ? [image, ...content] : content;
     }));
+  } else if (imageItems(element).length) {
+    // Shape 4: image strip (/en/dashboard .section-horizontal-widths): one row, each cell = image only
+    cells.push(imageItems(element).map((item) => imageCell(item, document)));
   } else {
     // Fallback: keep visible content in a single cell
     cells.push([[...element.children].filter((c) => !isHidden(c))]);

@@ -144,7 +144,16 @@
       "urls": [
         "https://securfinancial.adobedemosystem.com/en/accounts/new-account",
         "https://securfinancial.adobedemosystem.com/en/credit-cards/credit-card-application",
-        "https://securfinancial.adobedemosystem.com/en/loans/home-loan/home-loan-application"
+        "https://securfinancial.adobedemosystem.com/en/loans/home-loan/home-loan-application",
+        "https://securfinancial.adobedemosystem.com/en/child-account-application-step-1",
+        "https://securfinancial.adobedemosystem.com/en/dashboard/auto-save",
+        "https://securfinancial.adobedemosystem.com/en/dashboard/transfer-funds",
+        "https://securfinancial.adobedemosystem.com/en/insurance/health-insurance?productId=axHhfaW%24D",
+        "https://securfinancial.adobedemosystem.com/en/insurance/life-insurance?productId=1giqnU_GK",
+        "https://securfinancial.adobedemosystem.com/en/insurance/vehical-insurance?productId=ySnyarwNY",
+        "https://securfinancial.adobedemosystem.com/en/settings/add-external-account",
+        "https://securfinancial.adobedemosystem.com/en/settings/add-external-credit-card",
+        "https://securfinancial.adobedemosystem.com/en/settings/name-change-request"
       ],
       "description": "Single-purpose page holding one multi-step application form and no other content",
       "blocks": [
@@ -153,7 +162,13 @@
           "instances": [
             "main .application-form.block",
             "main .loan-preapproval-form.block",
-            "main .new-account.block"
+            "main .new-account.block",
+            "main .child-account-application.block",
+            "main .set-up-auto-save.block",
+            "main .transfer-funds.block",
+            "main .insurance.block",
+            "main .add-external.block",
+            "main .name-change-request.block"
           ],
           "pageInstances": {
             "https://securfinancial.adobedemosystem.com/en/accounts/new-account": [
@@ -163,6 +178,33 @@
               "body > main > div.section.bg-light.application-form-container"
             ],
             "https://securfinancial.adobedemosystem.com/en/loans/home-loan/home-loan-application": [
+              "body > main"
+            ],
+            "https://securfinancial.adobedemosystem.com/en/child-account-application-step-1": [
+              "body > main"
+            ],
+            "https://securfinancial.adobedemosystem.com/en/dashboard/auto-save": [
+              "body > main"
+            ],
+            "https://securfinancial.adobedemosystem.com/en/dashboard/transfer-funds": [
+              "body > main"
+            ],
+            "https://securfinancial.adobedemosystem.com/en/insurance/health-insurance?productId=axHhfaW%24D": [
+              "body > main"
+            ],
+            "https://securfinancial.adobedemosystem.com/en/insurance/life-insurance?productId=1giqnU_GK": [
+              "body > main"
+            ],
+            "https://securfinancial.adobedemosystem.com/en/insurance/vehical-insurance?productId=ySnyarwNY": [
+              "body > main"
+            ],
+            "https://securfinancial.adobedemosystem.com/en/settings/add-external-account": [
+              "body > main"
+            ],
+            "https://securfinancial.adobedemosystem.com/en/settings/add-external-credit-card": [
+              "body > main"
+            ],
+            "https://securfinancial.adobedemosystem.com/en/settings/name-change-request": [
               "body > main"
             ]
           }
@@ -180,6 +222,19 @@
             "application-form"
           ],
           "defaultContent": []
+        },
+        {
+          "id": "dashboard-form",
+          "name": "dashboard form",
+          "selector": [
+            "main > .section.set-up-auto-save-container",
+            "main > .section.transfer-funds-container"
+          ],
+          "style": null,
+          "blocks": [
+            "application-form"
+          ],
+          "defaultContent": []
         }
       ],
       "pageCleanup": {
@@ -190,6 +245,33 @@
           "#consentModal"
         ],
         "https://securfinancial.adobedemosystem.com/en/loans/home-loan/home-loan-application": [
+          "#consentModal"
+        ],
+        "https://securfinancial.adobedemosystem.com/en/child-account-application-step-1": [
+          "#consentModal"
+        ],
+        "https://securfinancial.adobedemosystem.com/en/dashboard/auto-save": [
+          "#consentModal"
+        ],
+        "https://securfinancial.adobedemosystem.com/en/dashboard/transfer-funds": [
+          "#consentModal"
+        ],
+        "https://securfinancial.adobedemosystem.com/en/insurance/health-insurance?productId=axHhfaW%24D": [
+          "#consentModal"
+        ],
+        "https://securfinancial.adobedemosystem.com/en/insurance/life-insurance?productId=1giqnU_GK": [
+          "#consentModal"
+        ],
+        "https://securfinancial.adobedemosystem.com/en/insurance/vehical-insurance?productId=ySnyarwNY": [
+          "#consentModal"
+        ],
+        "https://securfinancial.adobedemosystem.com/en/settings/add-external-account": [
+          "#consentModal"
+        ],
+        "https://securfinancial.adobedemosystem.com/en/settings/add-external-credit-card": [
+          "#consentModal"
+        ],
+        "https://securfinancial.adobedemosystem.com/en/settings/name-change-request": [
           "#consentModal"
         ]
       }
@@ -349,7 +431,16 @@
     {
       "name": "loan-product",
       "urls": [
-        "https://securfinancial.adobedemosystem.com/en/loans/home-loan"
+        "https://securfinancial.adobedemosystem.com/en/loans/home-loan",
+        "https://securfinancial.adobedemosystem.com/en/accounts/new-account/new-account-form-submitted",
+        "https://securfinancial.adobedemosystem.com/en/child-account-application-step-1/child-account-upgrade-submitted",
+        "https://securfinancial.adobedemosystem.com/en/credit-cards/credit-card-application/credit-card-application-submitted",
+        "https://securfinancial.adobedemosystem.com/en/dashboard",
+        "https://securfinancial.adobedemosystem.com/en/loans/car-loan?productId=QCjXPYxvM",
+        "https://securfinancial.adobedemosystem.com/en/loans/home-loan-form-submitted",
+        "https://securfinancial.adobedemosystem.com/en/loans/personal-loan?productId=Kf0X2T_eN",
+        "https://securfinancial.adobedemosystem.com/en/loans/student-loan?productId=wgIr48lxK",
+        "https://securfinancial.adobedemosystem.com/en/settings"
       ],
       "description": "Loan product page: hero, intro text, image-and-text rows and an interactive loan calculator",
       "blocks": [
@@ -357,12 +448,43 @@
           "name": "hero-promo",
           "instances": [
             "main > .section.product-card-container.section-has-bg",
-            "main > .section.section-has-bg.cards-container"
+            "main > .section.section-has-bg.cards-container",
+            "main > .section.section-has-bg.action-button-container:not(.cards-container):not(.product-card-container)"
           ],
           "pageInstances": {
             "https://securfinancial.adobedemosystem.com/en/loans/home-loan": [
               "body > main > div.section.custom-text-class.section-has-bg.product-card-container",
               "body > main > div.section.section-has-bg.cards-container"
+            ],
+            "https://securfinancial.adobedemosystem.com/en/accounts/new-account/new-account-form-submitted": [
+              "body > main"
+            ],
+            "https://securfinancial.adobedemosystem.com/en/child-account-application-step-1/child-account-upgrade-submitted": [
+              "body > main"
+            ],
+            "https://securfinancial.adobedemosystem.com/en/credit-cards/credit-card-application/credit-card-application-submitted": [
+              "body > main"
+            ],
+            "https://securfinancial.adobedemosystem.com/en/loans/car-loan?productId=QCjXPYxvM": [
+              "body > main > div.section.custom-text-class.section-has-bg.product-card-container",
+              "body > main > div.section.section-has-bg.cards-container"
+            ],
+            "https://securfinancial.adobedemosystem.com/en/loans/home-loan-form-submitted": [
+              "body > main"
+            ],
+            "https://securfinancial.adobedemosystem.com/en/loans/personal-loan?productId=Kf0X2T_eN": [
+              "body > main > div.section.custom-text-class.section-has-bg.product-card-container",
+              "body > main > div.section.section-has-bg.cards-container"
+            ],
+            "https://securfinancial.adobedemosystem.com/en/loans/student-loan?productId=wgIr48lxK": [
+              "body > main > div.section.custom-text-class.section-has-bg.product-card-container",
+              "body > main > div.section.section-has-bg.cards-container"
+            ],
+            "https://securfinancial.adobedemosystem.com/en/settings": [
+              "body > main > div.section.section-has-bg.cards-container"
+            ],
+            "https://securfinancial.adobedemosystem.com/en/dashboard": [
+              "body > main > div:nth-child(2)"
             ]
           }
         },
@@ -374,19 +496,67 @@
           "pageInstances": {
             "https://securfinancial.adobedemosystem.com/en/loans/home-loan": [
               "body > main > div.section.loan-calculator-container > div > div > div > div"
+            ],
+            "https://securfinancial.adobedemosystem.com/en/loans/car-loan?productId=QCjXPYxvM": [
+              "body > main > div.section.loan-calculator-container > div > div > div > div"
+            ],
+            "https://securfinancial.adobedemosystem.com/en/loans/personal-loan?productId=Kf0X2T_eN": [
+              "body > main > div.section.loan-calculator-container > div > div > div > div"
+            ],
+            "https://securfinancial.adobedemosystem.com/en/loans/student-loan?productId=wgIr48lxK": [
+              "body > main > div.section.loan-calculator-container > div > div > div > div"
             ]
           }
         },
         {
           "name": "columns-teaser",
           "instances": [
-            "main > .section.cards-container:not(.section-has-bg)"
+            "main > .section.cards-container[data-sec-full-width='true']:not(.section-has-bg)"
           ],
           "pageInstances": {
             "https://securfinancial.adobedemosystem.com/en/loans/home-loan": [
               "body > main > div:nth-child(3)"
+            ],
+            "https://securfinancial.adobedemosystem.com/en/loans/car-loan?productId=QCjXPYxvM": [
+              "body > main > div:nth-child(3)"
+            ],
+            "https://securfinancial.adobedemosystem.com/en/loans/personal-loan?productId=Kf0X2T_eN": [
+              "body > main > div:nth-child(3)"
+            ],
+            "https://securfinancial.adobedemosystem.com/en/loans/student-loan?productId=wgIr48lxK": [
+              "body > main > div:nth-child(3)"
             ]
           }
+        },
+        {
+          "name": "columns-product",
+          "instances": [
+            "main > .section.columns-container:not(.section-horizontal-widths):not(.bg-light)",
+            "main > .section.section-horizontal-widths[data-sec-item-widths]:not(.columns-container):not(.product-card-container)"
+          ],
+          "pageInstances": {
+            "https://securfinancial.adobedemosystem.com/en/dashboard": [
+              "body > main > div:nth-child(3)",
+              "body > main > div:nth-child(5)"
+            ]
+          }
+        },
+        {
+          "name": "columns-account-overview",
+          "instances": [
+            "main > .section.columns-container.action-button-container:not(.section-has-bg)"
+          ],
+          "pageInstances": {
+            "https://securfinancial.adobedemosystem.com/en/dashboard": [
+              "body > main > div:nth-child(4)"
+            ]
+          }
+        },
+        {
+          "name": "cards-account",
+          "instances": [
+            "main > .section.cards-container:not(.section-has-bg):not([data-sec-full-width='true'])"
+          ]
         }
       ],
       "sections": [
@@ -395,6 +565,18 @@
           "name": "loan banner",
           "selector": [
             "main > .section.product-card-container.section-has-bg"
+          ],
+          "style": null,
+          "blocks": [
+            "hero-promo"
+          ],
+          "defaultContent": []
+        },
+        {
+          "id": "welcome",
+          "name": "dashboard welcome",
+          "selector": [
+            "main > .section.columns-container.action-button-container.section-has-bg"
           ],
           "style": null,
           "blocks": [
@@ -416,9 +598,9 @@
         },
         {
           "id": "teaser",
-          "name": "savings teaser",
+          "name": "teaser",
           "selector": [
-            "main > .section.cards-container:not(.section-has-bg)"
+            "main > .section.cards-container[data-sec-full-width='true']:not(.section-has-bg)"
           ],
           "style": null,
           "blocks": [
@@ -427,8 +609,44 @@
           "defaultContent": []
         },
         {
+          "id": "primary-account",
+          "name": "primary account",
+          "selector": [
+            "main > .section.columns-container:not(.section-horizontal-widths):not(.bg-light)"
+          ],
+          "style": null,
+          "blocks": [
+            "columns-product"
+          ],
+          "defaultContent": []
+        },
+        {
+          "id": "account-overview",
+          "name": "account overview",
+          "selector": [
+            "main > .section.columns-container.action-button-container:not(.section-has-bg)"
+          ],
+          "style": null,
+          "blocks": [
+            "columns-account-overview"
+          ],
+          "defaultContent": []
+        },
+        {
+          "id": "promo-images",
+          "name": "promo images",
+          "selector": [
+            "main > .section.section-horizontal-widths[data-sec-item-widths]:not(.columns-container):not(.product-card-container)"
+          ],
+          "style": null,
+          "blocks": [
+            "columns-product"
+          ],
+          "defaultContent": []
+        },
+        {
           "id": "app-banner",
-          "name": "app download banner",
+          "name": "banner",
           "selector": [
             "main > .section.section-has-bg.cards-container"
           ],
@@ -437,10 +655,260 @@
             "hero-promo"
           ],
           "defaultContent": []
+        },
+        {
+          "id": "settings-links",
+          "name": "settings links",
+          "selector": [
+            "main > .section.cards-container:not(.section-has-bg):not([data-sec-full-width='true'])"
+          ],
+          "style": null,
+          "blocks": [
+            "cards-account"
+          ],
+          "defaultContent": []
         }
       ],
       "pageCleanup": {
         "https://securfinancial.adobedemosystem.com/en/loans/home-loan": [
+          "#consentModal"
+        ],
+        "https://securfinancial.adobedemosystem.com/en/accounts/new-account/new-account-form-submitted": [
+          "#consentModal"
+        ],
+        "https://securfinancial.adobedemosystem.com/en/child-account-application-step-1/child-account-upgrade-submitted": [
+          "#consentModal"
+        ],
+        "https://securfinancial.adobedemosystem.com/en/credit-cards/credit-card-application/credit-card-application-submitted": [
+          "#consentModal"
+        ],
+        "https://securfinancial.adobedemosystem.com/en/dashboard": [
+          "#consentModal"
+        ],
+        "https://securfinancial.adobedemosystem.com/en/loans/car-loan?productId=QCjXPYxvM": [
+          "#consentModal"
+        ],
+        "https://securfinancial.adobedemosystem.com/en/loans/home-loan-form-submitted": [
+          "#consentModal"
+        ],
+        "https://securfinancial.adobedemosystem.com/en/loans/personal-loan?productId=Kf0X2T_eN": [
+          "#consentModal"
+        ],
+        "https://securfinancial.adobedemosystem.com/en/loans/student-loan?productId=wgIr48lxK": [
+          "#consentModal"
+        ],
+        "https://securfinancial.adobedemosystem.com/en/settings": [
+          "#consentModal"
+        ]
+      }
+    },
+    {
+      "name": "account-access",
+      "urls": [
+        "https://securfinancial.adobedemosystem.com/en/create-account",
+        "https://securfinancial.adobedemosystem.com/en/sign-in"
+      ],
+      "description": "Sign-in / sign-up page: optional intro text and a single unboxed form",
+      "blocks": [
+        {
+          "name": "application-form",
+          "instances": [
+            "main .sign-in.block",
+            "main .create-account.block"
+          ],
+          "pageInstances": {
+            "https://securfinancial.adobedemosystem.com/en/create-account": [
+              "body > main > div > div.create-account-wrapper"
+            ],
+            "https://securfinancial.adobedemosystem.com/en/sign-in": [
+              "body > main > div > div.sign-in-wrapper.show > div > div > form"
+            ]
+          }
+        }
+      ],
+      "sections": [
+        {
+          "id": "account-form",
+          "name": "account form",
+          "selector": [
+            "main > .section.sign-in-container",
+            "main > .section.create-account-container"
+          ],
+          "style": "split",
+          "blocks": [
+            "application-form"
+          ],
+          "defaultContent": [
+            "main > .section .default-content-wrapper"
+          ]
+        }
+      ],
+      "pageCleanup": {
+        "https://securfinancial.adobedemosystem.com/en/create-account": [
+          "#consentModal"
+        ],
+        "https://securfinancial.adobedemosystem.com/en/sign-in": [
+          "#consentModal"
+        ]
+      }
+    },
+    {
+      "name": "category-landing",
+      "urls": [
+        "https://securfinancial.adobedemosystem.com/en/insurance",
+        "https://securfinancial.adobedemosystem.com/en/loans"
+      ],
+      "description": "Product category landing page: hero banner then product rows or a grid of product cards",
+      "blocks": [
+        {
+          "name": "hero",
+          "instances": [
+            "main .section.hero-container .hero.image-background-text-left"
+          ]
+        },
+        {
+          "name": "hero-promo",
+          "instances": [
+            "main > .section.product-card-container.section-has-bg"
+          ],
+          "pageInstances": {
+            "https://securfinancial.adobedemosystem.com/en/insurance": [
+              "body > main > div.section.custom-text-class.section-has-bg.product-card-container"
+            ]
+          }
+        },
+        {
+          "name": "columns-product",
+          "instances": [
+            "main > .section.product-card-container:not(.section-horizontal-widths):not(.section-has-bg)"
+          ],
+          "pageInstances": {
+            "https://securfinancial.adobedemosystem.com/en/insurance": [
+              "body > main > div.section.bg-default.product-card-container",
+              "body > main > div:nth-child(4)"
+            ]
+          }
+        },
+        {
+          "name": "cards-account",
+          "instances": [
+            "main > .section.section-horizontal-widths.product-card-container"
+          ],
+          "pageInstances": {
+            "https://securfinancial.adobedemosystem.com/en/loans": [
+              "body > main > div.section.section-horizontal-widths.product-card-container"
+            ]
+          }
+        }
+      ],
+      "sections": [
+        {
+          "id": "hero",
+          "name": "hero",
+          "selector": [
+            "main > .section.hero-container"
+          ],
+          "style": null,
+          "blocks": [
+            "hero"
+          ],
+          "defaultContent": []
+        },
+        {
+          "id": "featured-product",
+          "name": "featured product banner",
+          "selector": [
+            "main > .section.product-card-container.section-has-bg"
+          ],
+          "style": null,
+          "blocks": [
+            "hero-promo"
+          ],
+          "defaultContent": []
+        },
+        {
+          "id": "product-row",
+          "name": "product row",
+          "selector": [
+            "main > .section.bg-default.product-card-container"
+          ],
+          "style": null,
+          "blocks": [
+            "columns-product"
+          ],
+          "defaultContent": []
+        },
+        {
+          "id": "product-row-2",
+          "name": "second product row",
+          "selector": [
+            "main > .section.product-card-container:not(.section-horizontal-widths):not(.section-has-bg):not(.bg-default)"
+          ],
+          "style": null,
+          "blocks": [
+            "columns-product"
+          ],
+          "defaultContent": []
+        },
+        {
+          "id": "product-cards",
+          "name": "product cards",
+          "selector": [
+            "main > .section.section-horizontal-widths.product-card-container"
+          ],
+          "style": null,
+          "blocks": [
+            "cards-account"
+          ],
+          "defaultContent": []
+        }
+      ],
+      "pageCleanup": {
+        "https://securfinancial.adobedemosystem.com/en/insurance": [
+          "#consentModal"
+        ],
+        "https://securfinancial.adobedemosystem.com/en/loans": [
+          "#consentModal"
+        ]
+      }
+    },
+    {
+      "name": "esign-document",
+      "urls": [
+        "https://securfinancial.adobedemosystem.com/en/settings/sign-name-change-request"
+      ],
+      "description": "Single embedded e-signature document frame with a submit action",
+      "blocks": [
+        {
+          "name": "embed-esign",
+          "instances": [
+            "main .section.iframe-container .iframe.block"
+          ],
+          "pageInstances": {
+            "https://securfinancial.adobedemosystem.com/en/settings/sign-name-change-request": [
+              "body > main > div > div.iframe-wrapper"
+            ]
+          }
+        }
+      ],
+      "sections": [
+        {
+          "id": "esign",
+          "name": "e-signature",
+          "selector": [
+            "main > .section.iframe-container"
+          ],
+          "style": "bg-light",
+          "blocks": [
+            "embed-esign"
+          ],
+          "defaultContent": [
+            "main > .section.iframe-container .action-button-wrapper"
+          ]
+        }
+      ],
+      "pageCleanup": {
+        "https://securfinancial.adobedemosystem.com/en/settings/sign-name-change-request": [
           "#consentModal"
         ]
       }
