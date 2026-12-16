@@ -19,6 +19,7 @@ import {
   formatDate,
   PATH_PREFIX,
 } from './utils.js';
+import { getAdobeImsUserDetails } from './utils/analytics.js';
 
 /**
  * Moves all the attributes from a given elmenet to another given element.

@@ -1,0 +1,11 @@
+{
+  "type": "da",
+  "sites": {
+    "securfinancial-da": {
+      "previewOrg": "prafful-s",
+      "previewSite": "securfinancial-da",
+      "contentHostUrl": "https://content.da.live/prafful-s/securfinancial-da/",
+      "libraryUrl": "https://main--sta-boilerplate--aemdemos.aem.page/tools/sidekick/library.json"
+    }
+  }
+}

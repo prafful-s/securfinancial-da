@@ -1,0 +1,25 @@
+{
+  "variantName": "columns-rate-promo",
+  "baseBlock": "columns",
+  "canonicalModel": "standalone",
+  "visualCharacteristics": {
+    "colorScheme": "light",
+    "density": "dense",
+    "hasGrid": true,
+    "imagePattern": "noimg",
+    "structure": "list + image + heading + text + link",
+    "purpose": "pair of promo panels: a photo tile with centred heading and text over the image, and a dark rate callout box with a big rate figure, short text and CTA"
+  },
+  "contentPattern": {
+    "structure": "one row with two cells. Photo tile cell: the image followed by the heading and text (shown over the image). Callout cell: no image; the rate as a heading (e.g. ## 5.17%), a short line of text and a CTA link (bold for a button). A cell holding only an image is shown as a plain image column",
+    "rows": [
+      ["(image) / ## We made it simple / 100% online application. Flexible terms based on your needs. No hidden fees.", "## 5.17% / The best rate is is waiting / **[Learn More](/en/loans/home-loan)**"]
+    ]
+  },
+  "options": [],
+  "memberVariantIds": [
+    "v_9ea95481b5ee"
+  ],
+  "usage": "Homepage (/) 'We made it simple' photo tile beside the '5.17%' home-loan rate callout.",
+  "reuseGuidance": "Use for a photo message paired with a rate or offer callout. For a plain image + text teaser use columns-teaser."
+}

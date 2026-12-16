@@ -1,0 +1,171 @@
+/*
+ * Columns Rate Promo
+ * Source: securfinancial home "We made it simple" teaser card beside the black
+ * "5.17%" rate card (full-bleed section, two cards, 24px gap).
+ */
+
+/* source section is full-bleed (data-sec-full-width) */
+main > .section > .columns-rate-promo-wrapper {
+  max-width: 100%;
+  padding: 0;
+}
+
+.columns-rate-promo {
+  color: var(--text-color);
+}
+
+.columns-rate-promo .columns-rate-promo-row {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 24px;
+  align-items: start;
+  padding: 10px 0;
+}
+
+.columns-rate-promo .columns-rate-promo-row + .columns-rate-promo-row {
+  margin-top: 24px;
+}
+
+/* both source cards: light border, 4px radius, soft shadow */
+.columns-rate-promo .columns-rate-promo-row > div {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--light-color);
+  border-radius: 4px;
+  box-shadow: rgb(0 0 0 / 6.3%) 0 3px 20px 0;
+  text-align: center;
+}
+
+/* photo tile: image and text share one grid cell, text centred over the image */
+.columns-rate-promo .columns-rate-promo-overlay {
+  display: grid;
+  aspect-ratio: 16 / 9;
+}
+
+.columns-rate-promo .columns-rate-promo-media,
+.columns-rate-promo .columns-rate-promo-text {
+  grid-area: 1 / 1;
+}
+
+.columns-rate-promo .columns-rate-promo-media {
+  align-self: stretch;
+}
+
+.columns-rate-promo .columns-rate-promo-media picture,
+.columns-rate-promo .columns-rate-promo-img-col picture {
+  display: block;
+  height: 100%;
+}
+
+.columns-rate-promo .columns-rate-promo-media img,
+.columns-rate-promo .columns-rate-promo-img-col img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* source: overlay background off (no scrim) */
+.columns-rate-promo .columns-rate-promo-text {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  box-sizing: border-box;
+  width: 100%;
+  padding: 20px;
+  color: var(--text-light);
+}
+
+/* rate box */
+.columns-rate-promo .columns-rate-promo-row .columns-rate-promo-callout {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 20px 20px 9px;
+  background-color: #000;
+  color: var(--text-light);
+}
+
+/* typography */
+.columns-rate-promo h2 {
+  margin: 0;
+  padding: 0;
+  font-family: var(--heading-font-family);
+  font-size: var(--brand-heading-font-size-xxl, 39px);
+  font-weight: 600;
+  line-height: 58.5px;
+  color: var(--text-light);
+  text-align: center;
+}
+
+.columns-rate-promo .columns-rate-promo-text h2 {
+  font-weight: 900;
+}
+
+.columns-rate-promo p {
+  margin: 10px 0;
+  font-family: var(--body-font-family);
+  font-size: 16px;
+  line-height: 24px;
+  color: var(--text-light);
+  text-align: center;
+}
+
+/* CTA: teal pill (global primary button) with source padding */
+main .columns-rate-promo a.button.primary:any-link {
+  margin: 10px 0;
+  padding: 14px 15px;
+  white-space: normal;
+  transition: none;
+}
+
+main .columns-rate-promo a.button.primary::after {
+  transition: none;
+}
+
+main .columns-rate-promo a.button.primary:hover,
+main .columns-rate-promo a.button.primary:focus-visible,
+main .columns-rate-promo a.button.primary:hover::after,
+main .columns-rate-promo a.button.primary:focus-visible::after {
+  transform: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  main .columns-rate-promo a.button.primary:any-link,
+  main .columns-rate-promo a.button.primary::after {
+    transition: all 0.3s ease;
+  }
+
+  main .columns-rate-promo a.button.primary:hover,
+  main .columns-rate-promo a.button.primary:focus-visible {
+    transform: translateY(-1px);
+  }
+
+  main .columns-rate-promo a.button.primary:hover::after,
+  main .columns-rate-promo a.button.primary:focus-visible::after {
+    transform: translateX(2px);
+  }
+}
+
+@media (width >= 900px) {
+  .columns-rate-promo .columns-rate-promo-row {
+    grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+  }
+
+  /* source card body: half the tile width, centred */
+  .columns-rate-promo .columns-rate-promo-text {
+    justify-self: center;
+    width: 50%;
+  }
+
+  .columns-rate-promo h2 {
+    padding: 0.8em 0 0.25em;
+  }
+
+  .columns-rate-promo .columns-rate-promo-row .columns-rate-promo-callout {
+    padding: 81px 20px 9px;
+  }
+}

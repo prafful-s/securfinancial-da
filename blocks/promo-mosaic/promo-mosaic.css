@@ -1,0 +1,272 @@
+/*
+ * Promo Mosaic
+ * Values measured from the source home "get offer" section (securbank-theme):
+ * tall navy feature tile + two light-blue side tiles.
+ * Mobile is the base; the two-column mosaic starts at 900px.
+ */
+
+/* the source mosaic runs edge to edge on mobile and at its 1200px max-width on desktop */
+main .section > .promo-mosaic-wrapper {
+  padding: 0;
+}
+
+.promo-mosaic {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0;
+  color: var(--brand-text-color, #131313);
+}
+
+.promo-mosaic .promo-mosaic-tile {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.promo-mosaic .promo-mosaic-media picture,
+.promo-mosaic .promo-mosaic-media img {
+  display: block;
+  width: 100%;
+}
+
+.promo-mosaic .promo-mosaic-media img {
+  height: auto;
+  object-fit: contain;
+}
+
+.promo-mosaic .promo-mosaic-body {
+  box-sizing: border-box;
+  display: block;
+  min-width: 0;
+}
+
+/* typography */
+.promo-mosaic .promo-mosaic-body h2 {
+  margin: 0;
+  padding: 0;
+  color: var(--brand-text-color, #131313);
+  font-family: var(--heading-font-family);
+  font-size: var(--brand-heading-font-size-xl, 36px);
+  font-weight: 700;
+  line-height: 54px;
+}
+
+.promo-mosaic .promo-mosaic-body p {
+  margin: 10px 0;
+  font-family: var(--body-font-family);
+  font-size: 16px;
+  line-height: 24px;
+}
+
+.promo-mosaic .promo-mosaic-body a:any-link {
+  color: var(--brand-link-color, #131313);
+  font-size: 16px;
+  font-weight: 500;
+  text-decoration: none;
+  border-radius: 30px;
+}
+
+.promo-mosaic .promo-mosaic-body a:hover {
+  color: var(--brand-theme-color, #0296a6);
+  text-decoration: underline;
+}
+
+.promo-mosaic .promo-mosaic-body a:hover::after {
+  color: var(--brand-theme-color, #0296a6);
+}
+
+.promo-mosaic .promo-mosaic-body a:focus-visible {
+  color: var(--brand-link-hover-color, #038f9e);
+  text-decoration: underline;
+}
+
+.promo-mosaic .promo-mosaic-body a:focus-visible::after {
+  color: var(--brand-link-hover-color, #038f9e);
+}
+
+/* feature tile: navy, image on top, white text, email capture */
+.promo-mosaic .promo-mosaic-feature {
+  background-color: #1a232f;
+  color: var(--brand-light-text-color, #fff);
+}
+
+.promo-mosaic .promo-mosaic-feature .promo-mosaic-media {
+  align-self: flex-start;
+  width: 65%;
+  padding-top: 15px;
+}
+
+.promo-mosaic .promo-mosaic-feature .promo-mosaic-media img {
+  aspect-ratio: 16 / 9;
+  object-fit: scale-down;
+}
+
+.promo-mosaic .promo-mosaic-feature .promo-mosaic-body {
+  padding: 20px 20px 32px;
+}
+
+.promo-mosaic .promo-mosaic-feature .promo-mosaic-body h2 {
+  color: var(--brand-light-text-color, #fff);
+  font-size: var(--brand-heading-font-size-xxl, 39px);
+  font-weight: 900;
+  line-height: 58.5px;
+}
+
+.promo-mosaic .promo-mosaic-feature .promo-mosaic-body p {
+  color: var(--brand-light-text-color, #fff);
+}
+
+/* link-only paragraphs: the source CTA sits 15px under the copy, on a 20px line */
+.promo-mosaic .promo-mosaic-body p:has(> a:only-child) {
+  display: flex;
+  margin: 15px 0 0;
+}
+
+/* email capture */
+.promo-mosaic .promo-mosaic-capture {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 17px;
+  margin: 55px 0 0;
+  padding: 0 4px;
+}
+
+.promo-mosaic .promo-mosaic-capture input {
+  box-sizing: border-box;
+  width: 100%;
+  margin: 0;
+  padding: 8px 20px;
+  border: 1px solid #fff;
+  border-radius: 6px;
+  background-color: #fff;
+  color: var(--brand-field-label-color, #374151);
+  font-family: var(--body-font-family);
+  font-size: 16px;
+  line-height: 24px;
+  outline: none;
+}
+
+.promo-mosaic .promo-mosaic-capture input:focus {
+  outline: 2px solid rgb(14 165 233);
+}
+
+main .promo-mosaic .promo-mosaic-capture button.button {
+  margin: 0;
+  padding: 9.6px 32px;
+  border: 0;
+  border-radius: var(--brand-button-radius, 30px);
+  background-color: var(--brand-button-light-color, #cbe6f0);
+  color: var(--brand-button-light-text-color, #1a232f);
+  font-family: var(--body-font-family);
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 20px;
+  text-align: center;
+  box-shadow: none;
+}
+
+main .promo-mosaic .promo-mosaic-capture button.button:hover,
+main .promo-mosaic .promo-mosaic-capture button.button:focus-visible {
+  background-color: var(--brand-button-light-color, #cbe6f0);
+  color: var(--brand-button-light-text-color, #1a232f);
+}
+
+.promo-mosaic .promo-mosaic-capture .promo-mosaic-capture-status {
+  margin: 0;
+  color: var(--brand-light-text-color, #fff);
+}
+
+.promo-mosaic .promo-mosaic-capture .promo-mosaic-capture-status:empty {
+  display: none;
+}
+
+/* side tiles: light blue, image above text on mobile */
+.promo-mosaic .promo-mosaic-side {
+  margin: 15px 0 49px;
+  padding: 15px;
+  background-color: #cbe7f0;
+}
+
+.promo-mosaic .promo-mosaic-side .promo-mosaic-media {
+  order: -1;
+}
+
+.promo-mosaic .promo-mosaic-side .promo-mosaic-media img {
+  aspect-ratio: 16 / 9;
+}
+
+.promo-mosaic .promo-mosaic-side .promo-mosaic-body {
+  padding: 56px 20px 26px;
+}
+
+@media (width >= 900px) {
+  .promo-mosaic {
+    grid-template-columns: 1fr 1fr;
+    gap: 19px 24px;
+  }
+
+  .promo-mosaic .promo-mosaic-body h2 {
+    padding: 0.8em 0 0.25em;
+  }
+
+  .promo-mosaic .promo-mosaic-feature {
+    grid-column: 1;
+    grid-row: 1 / span var(--promo-mosaic-side-count, 2);
+    align-self: start;
+  }
+
+  .promo-mosaic .promo-mosaic-feature .promo-mosaic-media {
+    padding-top: 0;
+  }
+
+  .promo-mosaic .promo-mosaic-feature .promo-mosaic-media img {
+    height: 255px;
+    aspect-ratio: auto;
+  }
+
+  .promo-mosaic .promo-mosaic-feature .promo-mosaic-body {
+    padding-bottom: 41px;
+  }
+
+  .promo-mosaic .promo-mosaic-capture {
+    margin-top: 41px;
+    padding: 0 28px;
+  }
+
+  .promo-mosaic .promo-mosaic-side {
+    grid-column: 2;
+    flex-direction: row;
+    align-items: flex-start;
+    margin: 0 0 15px;
+  }
+
+  .promo-mosaic .promo-mosaic-side > .promo-mosaic-media,
+  .promo-mosaic .promo-mosaic-side > .promo-mosaic-body {
+    flex: 0 0 50%;
+  }
+
+  .promo-mosaic .promo-mosaic-side .promo-mosaic-media {
+    box-sizing: border-box;
+    order: 0;
+  }
+
+  .promo-mosaic .promo-mosaic-side .promo-mosaic-media img {
+    height: 220px;
+    aspect-ratio: auto;
+  }
+
+  .promo-mosaic .promo-mosaic-side .promo-mosaic-body {
+    padding: 10px 10px 26px 20px;
+  }
+
+  .promo-mosaic .promo-mosaic-media-last .promo-mosaic-media {
+    padding-left: 30px;
+  }
+
+  .promo-mosaic .promo-mosaic-side.promo-mosaic-media-first .promo-mosaic-body {
+    padding-left: 40px;
+  }
+}

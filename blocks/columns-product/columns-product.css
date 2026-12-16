@@ -1,0 +1,240 @@
+/*
+ * Columns Product
+ * Source: securfinancial product-card blocks (credit cards landing GOLD / PREMIUM pair,
+ * stacked layout; credit card detail side-by-side layout) and the detail-page
+ * key-facts strip (columns-4-cols: bold label over value).
+ * Values are source computed styles at 1440px / 375px.
+ */
+
+/* ---------- product looks (cells with a card image) ---------- */
+
+/* source product row is 1200px wide on desktop and full-bleed (24px inset) on mobile */
+main > .section > .columns-product-wrapper:has(.columns-product-media, .columns-product-img-col) {
+  padding: 0;
+}
+
+.columns-product:has(.columns-product-media, .columns-product-img-col) {
+  color: var(--brand-text-color, #131313);
+}
+
+.columns-product .columns-product-row {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 32px;
+  align-items: start;
+}
+
+.columns-product .columns-product-row:has(.columns-product-media, .columns-product-img-col) {
+  padding: 0 24px;
+}
+
+.columns-product .columns-product-row + .columns-product-row {
+  margin-top: 32px;
+}
+
+.columns-product .columns-product-row > div {
+  min-width: 0;
+}
+
+/* card image: 16:9 box, image contained (source object-fit: contain) */
+.columns-product .columns-product-media {
+  margin-bottom: 24px;
+}
+
+.columns-product .columns-product-media picture,
+.columns-product .columns-product-img-col picture {
+  display: block;
+}
+
+.columns-product .columns-product-media img,
+.columns-product .columns-product-img-col img {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: contain;
+}
+
+/*
+ * text column of a product cell; flex column so heading and text margins add up
+ * as on the source (heading margin + paragraph margin, no collapsing)
+ */
+.columns-product .columns-product-item:has(h2, h3) {
+  display: flex;
+  flex-direction: column;
+}
+
+.columns-product .columns-product-item:has(.columns-product-media) {
+  padding: 0 24px 35px;
+}
+
+.columns-product .columns-product-item .columns-product-media {
+  margin-left: -24px;
+  margin-right: -24px;
+}
+
+.columns-product .columns-product-row:has(.columns-product-img-col) {
+  gap: 0;
+}
+
+.columns-product .columns-product-row:has(.columns-product-img-col) .columns-product-item {
+  padding: 24px 24px 35px;
+}
+
+.columns-product .columns-product-item h2,
+.columns-product .columns-product-item h3 {
+  margin: 0 0 8px;
+  padding-top: 0;
+  padding-bottom: 9px;
+  font-family: var(--brand-display-font-family, 'Adobe Clean Black', roboto, roboto-fallback, sans-serif);
+  font-size: 36px;
+  font-weight: 800;
+  line-height: 45px;
+  letter-spacing: normal;
+  color: var(--brand-text-color, #131313);
+}
+
+.columns-product .columns-product-item:has(h2, h3) p {
+  margin: 12.8px 0 4px;
+  font-family: var(--brand-body-font-family, 'Adobe Clean', roboto, roboto-fallback, sans-serif);
+  font-size: 16px;
+  line-height: 25.6px;
+  color: var(--brand-text-color, #131313);
+}
+
+.columns-product .columns-product-item:has(h2, h3) :is(ul, ol) {
+  margin: 0;
+  padding-left: 20px;
+}
+
+.columns-product .columns-product-item:has(h2, h3) li {
+  font-family: var(--brand-body-font-family, 'Adobe Clean', roboto, roboto-fallback, sans-serif);
+  font-size: 16px;
+  line-height: 25.6px;
+  color: var(--brand-text-color, #131313);
+}
+
+.columns-product .columns-product-item li::marker {
+  color: var(--brand-theme-color, #0296a6);
+}
+
+/* CTA paragraph: button sits 32px below the list (10px of it is the button's own margin) */
+.columns-product .columns-product-item p.button-wrapper,
+.columns-product .columns-product-item p.button-container {
+  margin: 22px 0 0;
+}
+
+/* dark: colour-scheme hook only; the source detail row is on white */
+.columns-product.dark {
+  background-color: var(--columns-product-dark-background, transparent);
+  color: var(--columns-product-dark-text, inherit);
+}
+
+/*
+ * ---------- key-facts strip (non-dark, cells without headings or images) ----------
+ * Source columns-4-cols: each cell is a flex column with a 16px gap; label and value
+ * paragraphs both carry the body paragraph margin (0.8em top, 0.25em bottom), so the
+ * label sits 14.4px below the band top and the value 4.5px above the band bottom.
+ * 16px / 25.6px type on mobile, 18px / 28.8px from 900px; label <strong> bold.
+ */
+
+.columns-product:not(.dark) .columns-product-row:not(:has(h2, h3, picture)) {
+  row-gap: 0;
+}
+
+.columns-product:not(.dark) .columns-product-row .columns-product-item:not(:has(h2, h3, picture)) {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.columns-product:not(.dark) .columns-product-row .columns-product-item:not(:has(h2, h3, picture)) p {
+  margin: 12.8px 0 4px;
+  font-family: var(--brand-body-font-family, 'Adobe Clean', roboto, roboto-fallback, sans-serif);
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 25.6px;
+  color: var(--brand-text-color, #131313);
+}
+
+.columns-product:not(.dark) .columns-product-row .columns-product-item:not(:has(h2, h3, picture)) p strong {
+  font-family: inherit;
+  font-weight: 700;
+}
+
+@media (width >= 600px) {
+  .columns-product.columns-product-4-cols .columns-product-row,
+  .columns-product.columns-product-3-cols .columns-product-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+  }
+
+  .columns-product:not(.dark) .columns-product-row:not(:has(h2, h3, picture)) {
+    row-gap: 24px;
+  }
+}
+
+@media (width >= 900px) {
+  main > .section > .columns-product-wrapper:has(.columns-product-media, .columns-product-img-col) {
+    max-width: 1264px;
+    padding: 0 32px;
+  }
+
+  .columns-product .columns-product-row {
+    grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+    gap: 24px;
+  }
+
+  .columns-product .columns-product-row:has(.columns-product-media, .columns-product-img-col) {
+    padding: 0;
+  }
+
+  .columns-product.columns-product-3-cols .columns-product-row {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .columns-product.columns-product-4-cols .columns-product-row {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .columns-product:not(.dark) .columns-product-row .columns-product-item:not(:has(h2, h3, picture)) p {
+    margin: 14.4px 0 4.5px;
+    font-size: 18px;
+    line-height: 28.8px;
+  }
+
+  /* side-by-side product row: image half, text half */
+  .columns-product .columns-product-row:has(.columns-product-img-col) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0;
+  }
+
+  /*
+   * stacked product cards: source columns are 50% wide with a 24px gap (the second
+   * card's empty right padding runs into the wrapper's 32px gutter, as on the source)
+   */
+  .columns-product.columns-product-2-cols .columns-product-row:has(.columns-product-media) {
+    grid-template-columns: repeat(2, 50%);
+  }
+
+  .columns-product .columns-product-item:has(.columns-product-media) {
+    padding: 20px 70px 51px;
+  }
+
+  .columns-product .columns-product-item .columns-product-media {
+    margin: 0 -20px 20px;
+  }
+
+  .columns-product .columns-product-media img {
+    max-width: 400px;
+  }
+
+  .columns-product .columns-product-img-col {
+    padding-right: 24px;
+  }
+
+  .columns-product .columns-product-row:has(.columns-product-img-col) .columns-product-item {
+    padding: 24px 24px 35px 0;
+  }
+}

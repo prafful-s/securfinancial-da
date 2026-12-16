@@ -1,0 +1,31 @@
+{
+  "variantName": "columns-teaser",
+  "baseBlock": "columns",
+  "canonicalModel": "standalone",
+  "visualCharacteristics": {
+    "colorScheme": "light",
+    "density": "moderate",
+    "hasGrid": true,
+    "imagePattern": "noimg",
+    "structure": "list + image + heading + text + link",
+    "purpose": "boxed single teaser: image on one side, heading, short text and a link or button on the other"
+  },
+  "contentPattern": {
+    "structure": "one row per teaser with two cells: one holding only the image, one holding the heading, text and link (bold the link for a button). Cell order does not matter; the image is shown left by default and right with the image-right option. On mobile the image stacks above the text",
+    "rows": [
+      ["(image)", "## Savings Accounts / Open one of our most popular savings accounts today. / [Learn More](/en/accounts)"]
+    ]
+  },
+  "options": [
+    {
+      "class": "image-right",
+      "label": "Image Right"
+    }
+  ],
+  "memberVariantIds": [
+    "v_4790792a4fd9",
+    "v_7e3d61e81299"
+  ],
+  "usage": "Home loan page (/en/loans/home-loan) 'Savings Accounts' teaser (image left); homepage (/) 'Connecting accounts made easy' teaser (image right).",
+  "reuseGuidance": "Use for a single image + text teaser. For a background-image banner use hero-promo; for several products side by side use columns-product."
+}

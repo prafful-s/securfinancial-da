@@ -1,0 +1,233 @@
+/*
+ * Columns Teaser: boxed white card with shadow, image beside centred heading,
+ * text and teal pill CTA. Default: image left. Option `image-right` flips it.
+ * Values from source (securbank hero image-left / image-right).
+ */
+
+/* full-bleed on mobile (source card spans the viewport), 1200px on desktop */
+main .section .columns-teaser-wrapper {
+  padding: 0;
+}
+
+.columns-teaser {
+  color: var(--text-color);
+}
+
+/* card */
+.columns-teaser .columns-teaser-row {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  overflow: hidden;
+  background-color: #fff;
+  box-shadow: 0 4px 20px rgb(0 0 0 / 15%);
+}
+
+.columns-teaser .columns-teaser-row + .columns-teaser-row {
+  margin-top: 40px;
+}
+
+/* image */
+.columns-teaser .columns-teaser-img-col {
+  order: -1;
+  line-height: 0;
+}
+
+.columns-teaser .columns-teaser-img-col picture,
+.columns-teaser .columns-teaser-img-col img {
+  display: block;
+  width: 100%;
+}
+
+.columns-teaser .columns-teaser-img-col img {
+  height: auto;
+  object-fit: cover;
+}
+
+/* text */
+.columns-teaser .columns-teaser-content {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 40px 40px 40px 80px;
+  text-align: center;
+}
+
+.columns-teaser .columns-teaser-content h2 {
+  margin: 0;
+  padding: 0;
+  font-family: var(--black-font-family);
+  font-size: 39px;
+  font-weight: 900;
+  line-height: 58.5px;
+  color: var(--text-color);
+  text-align: center;
+}
+
+.columns-teaser .columns-teaser-content p {
+  margin: 0;
+  color: var(--text-color);
+  text-align: center;
+}
+
+.columns-teaser .columns-teaser-content .button-wrapper,
+.columns-teaser .columns-teaser-content .button-container {
+  display: block;
+  margin: 0;
+  padding-bottom: 8px;
+}
+
+/* CTA: teal pill (rest state from the site-wide primary button) */
+main .columns-teaser a.button:any-link {
+  margin: 10px 0;
+  transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease,
+    box-shadow 0.3s ease, outline 0.3s ease;
+}
+
+main .columns-teaser a.button::after {
+  transition: color 0.3s ease;
+}
+
+main .columns-teaser a.button:any-link:hover,
+main .columns-teaser a.button:any-link:focus-visible {
+  box-shadow: 0 4px 8px rgb(0 0 0 / 30%);
+  transform: none;
+}
+
+main .columns-teaser a.button:hover::after,
+main .columns-teaser a.button:focus-visible::after {
+  transform: none;
+}
+
+main .columns-teaser a.button:any-link:focus {
+  outline: 2px solid var(--main-accent-color);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  main .columns-teaser a.button:any-link {
+    transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease,
+      box-shadow 0.3s ease, outline 0.3s ease, transform 0.3s ease;
+  }
+
+  main .columns-teaser a.button::after {
+    transition: color 0.3s ease, transform 0.3s ease;
+  }
+
+  main .columns-teaser a.button:any-link:hover,
+  main .columns-teaser a.button:any-link:focus-visible {
+    transform: translateY(-1px);
+  }
+
+  main .columns-teaser a.button:hover::after,
+  main .columns-teaser a.button:focus-visible::after {
+    transform: translateX(2px);
+  }
+}
+
+@media (width >= 900px) {
+  .columns-teaser {
+    display: flow-root;
+  }
+
+  .columns-teaser .columns-teaser-row {
+    flex-direction: row;
+    align-items: center;
+    gap: 0;
+    margin: 34px 0;
+  }
+
+  .columns-teaser .columns-teaser-row > div {
+    flex: 0 0 50%;
+    box-sizing: border-box;
+    min-width: 0;
+  }
+
+  /* wider inset on the side facing the image */
+  .columns-teaser.image-right .columns-teaser-content {
+    padding: 40px 80px 40px 40px;
+  }
+
+  .columns-teaser.image-right .columns-teaser-img-col {
+    order: 1;
+  }
+}
+
+/*
+ * Default look (image left, no option): light-blue full-width tile with a plain
+ * "Learn More" text link (source .cards li.image-left.cards-card--custom-bg #cbe7f0).
+ * Scoped with :not(.image-right) so the boxed white image-right card above is untouched.
+ */
+main > .section > .columns-teaser-wrapper:has(> .columns-teaser:not(.image-right)) {
+  max-width: 100%;
+}
+
+.columns-teaser:not(.image-right) .columns-teaser-row {
+  gap: 0;
+  padding: 25px 0 0;
+  border: 1px solid var(--brand-light-color, #dcdcdc);
+  border-radius: 4px;
+  background-color: #cbe7f0;
+  box-shadow: 0 3px 20px rgb(0 0 0 / 6.3%);
+}
+
+.columns-teaser:not(.image-right) .columns-teaser-img-col img {
+  aspect-ratio: 16 / 9;
+  object-fit: contain;
+}
+
+.columns-teaser:not(.image-right) .columns-teaser-content {
+  align-items: flex-start;
+  justify-content: flex-start;
+  padding: 41px 20px;
+  text-align: left;
+}
+
+.columns-teaser:not(.image-right) .columns-teaser-content :is(h1, h2, h3, h4, h5, h6) {
+  font-family: var(--brand-heading-font-family, 'Adobe Clean Bold', roboto-condensed, roboto-condensed-fallback, sans-serif);
+  text-align: left;
+}
+
+.columns-teaser:not(.image-right) .columns-teaser-content p {
+  margin: 10px 0;
+  font-size: 16px;
+  line-height: 24px;
+  text-align: left;
+}
+
+/* source: the link sits 15px below the text (flex column: margins do not collapse) */
+.columns-teaser:not(.image-right) .columns-teaser-content p:has(a) {
+  margin-top: 5px;
+}
+
+/* plain text link with the global chevron; hover turns theme teal (focus keeps the global colour) */
+.columns-teaser:not(.image-right) .columns-teaser-content a:any-link {
+  border-radius: 30px;
+}
+
+.columns-teaser:not(.image-right) .columns-teaser-content a:any-link:hover,
+.columns-teaser:not(.image-right) .columns-teaser-content a:any-link:hover::after {
+  color: var(--brand-theme-color, #0296a6);
+}
+
+@media (width >= 900px) {
+  .columns-teaser:not(.image-right) .columns-teaser-row {
+    align-items: flex-start;
+    margin: 0;
+    padding: 10px 0;
+  }
+
+  /* source: 719 x 255 contained photo in the left half */
+  .columns-teaser:not(.image-right) .columns-teaser-img-col img {
+    height: 255px;
+    aspect-ratio: auto;
+  }
+
+  .columns-teaser:not(.image-right) .columns-teaser-content {
+    padding: 66px 40px 0;
+  }
+
+  .columns-teaser:not(.image-right) .columns-teaser-content :is(h1, h2, h3, h4, h5, h6) {
+    margin-bottom: 10px;
+  }
+}

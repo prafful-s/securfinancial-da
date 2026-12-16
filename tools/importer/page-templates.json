@@ -1,0 +1,452 @@
+{
+  "templates": [
+    {
+      "name": "landing-page",
+      "urls": [
+        "https://securfinancial.adobedemosystem.com/",
+        "https://securfinancial.adobedemosystem.com/en/accounts"
+      ],
+      "description": "Section landing page: full-width hero banner followed by a heading and a grid of promo tiles, teasers or cards",
+      "blocks": [
+        {
+          "name": "hero",
+          "instances": [
+            "main .section.hero-container .hero.image-background-text-left"
+          ]
+        },
+        {
+          "name": "promo-mosaic",
+          "instances": [
+            "main > .section.get-offer-container"
+          ],
+          "pageInstances": {
+            "https://securfinancial.adobedemosystem.com/": [
+              "body > main > div.section.home-getoffer-container.cards-container.get-offer-container"
+            ]
+          }
+        },
+        {
+          "name": "columns-rate-promo",
+          "instances": [
+            "main > .section.wemadeit-section"
+          ],
+          "pageInstances": {
+            "https://securfinancial.adobedemosystem.com/": [
+              "body > main > div.section.wemadeit-section.section-horizontal-widths.cards-container"
+            ]
+          }
+        },
+        {
+          "name": "columns-teaser",
+          "instances": [
+            "main .section.hero-container .hero.image-right"
+          ],
+          "pageInstances": {
+            "https://securfinancial.adobedemosystem.com/": [
+              "body > main > div:nth-child(5)"
+            ]
+          }
+        },
+        {
+          "name": "cards-account",
+          "instances": [
+            "main > .section.product-card-container"
+          ],
+          "pageInstances": {
+            "https://securfinancial.adobedemosystem.com/en/accounts": [
+              "body > main > div.section.section-horizontal-widths.product-card-container"
+            ]
+          }
+        }
+      ],
+      "sections": [
+        {
+          "id": "hero",
+          "name": "hero",
+          "selector": [
+            "main > .section.hero-container:has(.hero.image-background-text-left)"
+          ],
+          "style": null,
+          "blocks": [
+            "hero"
+          ],
+          "defaultContent": []
+        },
+        {
+          "id": "offers-intro",
+          "name": "offers intro heading",
+          "selector": [
+            "main > .section:not([class*='-container']):not(.wemadeit-section)"
+          ],
+          "style": "centered",
+          "blocks": [],
+          "defaultContent": [
+            "main > .section:not([class*='-container']):not(.wemadeit-section) .default-content-wrapper"
+          ]
+        },
+        {
+          "id": "promo-mosaic",
+          "name": "promo mosaic",
+          "selector": [
+            "main > .section.get-offer-container"
+          ],
+          "style": null,
+          "blocks": [
+            "promo-mosaic"
+          ],
+          "defaultContent": []
+        },
+        {
+          "id": "rate-promo",
+          "name": "rate promo",
+          "selector": [
+            "main > .section.wemadeit-section"
+          ],
+          "style": null,
+          "blocks": [
+            "columns-rate-promo"
+          ],
+          "defaultContent": []
+        },
+        {
+          "id": "teaser",
+          "name": "teaser",
+          "selector": [
+            "main > .section.hero-container:has(.hero.image-right)"
+          ],
+          "style": null,
+          "blocks": [
+            "columns-teaser"
+          ],
+          "defaultContent": []
+        },
+        {
+          "id": "account-cards",
+          "name": "account cards",
+          "selector": [
+            "main > .section.product-card-container"
+          ],
+          "style": null,
+          "blocks": [
+            "cards-account"
+          ],
+          "defaultContent": []
+        }
+      ],
+      "pageCleanup": {
+        "https://securfinancial.adobedemosystem.com/": [
+          "#consentModal"
+        ]
+      }
+    },
+    {
+      "name": "application-form",
+      "urls": [
+        "https://securfinancial.adobedemosystem.com/en/accounts/new-account",
+        "https://securfinancial.adobedemosystem.com/en/credit-cards/credit-card-application",
+        "https://securfinancial.adobedemosystem.com/en/loans/home-loan/home-loan-application"
+      ],
+      "description": "Single-purpose page holding one multi-step application form and no other content",
+      "blocks": [
+        {
+          "name": "application-form",
+          "instances": [
+            "main .application-form.block",
+            "main .loan-preapproval-form.block",
+            "main .new-account.block"
+          ],
+          "pageInstances": {
+            "https://securfinancial.adobedemosystem.com/en/accounts/new-account": [
+              "body > main"
+            ],
+            "https://securfinancial.adobedemosystem.com/en/credit-cards/credit-card-application": [
+              "body > main > div.section.bg-light.application-form-container"
+            ],
+            "https://securfinancial.adobedemosystem.com/en/loans/home-loan/home-loan-application": [
+              "body > main"
+            ]
+          }
+        }
+      ],
+      "sections": [
+        {
+          "id": "form",
+          "name": "application form",
+          "selector": [
+            "main > .section.bg-light"
+          ],
+          "style": "bg-light",
+          "blocks": [
+            "application-form"
+          ],
+          "defaultContent": []
+        }
+      ],
+      "pageCleanup": {
+        "https://securfinancial.adobedemosystem.com/en/accounts/new-account": [
+          "#consentModal"
+        ],
+        "https://securfinancial.adobedemosystem.com/en/credit-cards/credit-card-application": [
+          "#consentModal"
+        ],
+        "https://securfinancial.adobedemosystem.com/en/loans/home-loan/home-loan-application": [
+          "#consentModal"
+        ]
+      }
+    },
+    {
+      "name": "product-detail",
+      "urls": [
+        "https://securfinancial.adobedemosystem.com/en/credit-cards",
+        "https://securfinancial.adobedemosystem.com/en/credit-cards/credit-card-basic",
+        "https://securfinancial.adobedemosystem.com/en/credit-cards/credit-card-gold",
+        "https://securfinancial.adobedemosystem.com/en/credit-cards/credit-card-premium",
+        "https://securfinancial.adobedemosystem.com/en/how-to-consolidate-bank-accounts"
+      ],
+      "description": "Product or article page: background-image hero with stacked headings, then image-and-text product rows and/or a two-up product grid",
+      "blocks": [
+        {
+          "name": "hero",
+          "instances": [
+            "main .section.hero-container .hero.image-background-text-left"
+          ]
+        },
+        {
+          "name": "hero-promo",
+          "instances": [
+            "main > .section.reverse-position.product-card-container"
+          ],
+          "pageInstances": {
+            "https://securfinancial.adobedemosystem.com/en/credit-cards": [
+              "body > main > div.section.custom-text-class.reverse-position.section-has-bg.product-card-container"
+            ]
+          }
+        },
+        {
+          "name": "columns-product",
+          "instances": [
+            "main > .section.product-card-container:not(.section-horizontal-widths):not(.reverse-position)",
+            "main > .section.section-horizontal-widths.product-card-container",
+            "main > .section.bg-light.columns-container:has(.columns-4-cols)"
+          ],
+          "pageInstances": {
+            "https://securfinancial.adobedemosystem.com/en/credit-cards": [
+              "body > main > div.section.section-horizontal-widths.product-card-container"
+            ],
+            "https://securfinancial.adobedemosystem.com/en/credit-cards/credit-card-basic": [
+              "body > main > div.section.product-card-container",
+              "body > main > div:nth-child(4)"
+            ],
+            "https://securfinancial.adobedemosystem.com/en/credit-cards/credit-card-gold": [
+              "body > main > div.section.product-card-container",
+              "body > main > div:nth-child(4)"
+            ],
+            "https://securfinancial.adobedemosystem.com/en/credit-cards/credit-card-premium": [
+              "body > main > div.section.product-card-container",
+              "body > main > div:nth-child(4)"
+            ]
+          }
+        }
+      ],
+      "sections": [
+        {
+          "id": "hero",
+          "name": "hero",
+          "selector": [
+            "main > .section.hero-container"
+          ],
+          "style": null,
+          "blocks": [
+            "hero"
+          ],
+          "defaultContent": []
+        },
+        {
+          "id": "breadcrumb",
+          "name": "breadcrumb",
+          "selector": [
+            "main > .section.bg-light.columns-container:has(.columns-1-cols)"
+          ],
+          "style": "bg-light",
+          "blocks": [],
+          "defaultContent": [
+            "main > .section.bg-light.columns-container:has(.columns-1-cols)"
+          ]
+        },
+        {
+          "id": "promo-banner",
+          "name": "promo banner",
+          "selector": [
+            "main > .section.reverse-position.product-card-container"
+          ],
+          "style": null,
+          "blocks": [
+            "hero-promo"
+          ],
+          "defaultContent": []
+        },
+        {
+          "id": "product",
+          "name": "product row",
+          "selector": [
+            "main > .section.product-card-container:not(.section-horizontal-widths):not(.reverse-position)"
+          ],
+          "style": null,
+          "blocks": [
+            "columns-product"
+          ],
+          "defaultContent": []
+        },
+        {
+          "id": "products-grid",
+          "name": "products grid",
+          "selector": [
+            "main > .section.section-horizontal-widths.product-card-container"
+          ],
+          "style": null,
+          "blocks": [
+            "columns-product"
+          ],
+          "defaultContent": []
+        },
+        {
+          "id": "key-facts",
+          "name": "key facts",
+          "selector": [
+            "main > .section.bg-light.columns-container:has(.columns-4-cols)"
+          ],
+          "style": "bg-light",
+          "blocks": [
+            "columns-product"
+          ],
+          "defaultContent": []
+        },
+        {
+          "id": "article",
+          "name": "article body",
+          "selector": [
+            "main > .section:not([class*='-container']):not(:empty)"
+          ],
+          "style": null,
+          "blocks": [],
+          "defaultContent": [
+            "main > .section:not([class*='-container'])"
+          ]
+        }
+      ],
+      "pageCleanup": {
+        "https://securfinancial.adobedemosystem.com/en/credit-cards/credit-card-gold": [
+          "#consentModal"
+        ],
+        "https://securfinancial.adobedemosystem.com/en/credit-cards/credit-card-premium": [
+          "#consentModal"
+        ],
+        "https://securfinancial.adobedemosystem.com/en/how-to-consolidate-bank-accounts": [
+          "#consentModal"
+        ]
+      }
+    },
+    {
+      "name": "loan-product",
+      "urls": [
+        "https://securfinancial.adobedemosystem.com/en/loans/home-loan"
+      ],
+      "description": "Loan product page: hero, intro text, image-and-text rows and an interactive loan calculator",
+      "blocks": [
+        {
+          "name": "hero-promo",
+          "instances": [
+            "main > .section.product-card-container.section-has-bg",
+            "main > .section.section-has-bg.cards-container"
+          ],
+          "pageInstances": {
+            "https://securfinancial.adobedemosystem.com/en/loans/home-loan": [
+              "body > main > div.section.custom-text-class.section-has-bg.product-card-container",
+              "body > main > div.section.section-has-bg.cards-container"
+            ]
+          }
+        },
+        {
+          "name": "loan-calculator",
+          "instances": [
+            "main .section.loan-calculator-container .loan-calculator.block"
+          ],
+          "pageInstances": {
+            "https://securfinancial.adobedemosystem.com/en/loans/home-loan": [
+              "body > main > div.section.loan-calculator-container > div > div > div > div"
+            ]
+          }
+        },
+        {
+          "name": "columns-teaser",
+          "instances": [
+            "main > .section.cards-container:not(.section-has-bg)"
+          ],
+          "pageInstances": {
+            "https://securfinancial.adobedemosystem.com/en/loans/home-loan": [
+              "body > main > div:nth-child(3)"
+            ]
+          }
+        }
+      ],
+      "sections": [
+        {
+          "id": "loan-banner",
+          "name": "loan banner",
+          "selector": [
+            "main > .section.product-card-container.section-has-bg"
+          ],
+          "style": null,
+          "blocks": [
+            "hero-promo"
+          ],
+          "defaultContent": []
+        },
+        {
+          "id": "calculator",
+          "name": "loan calculator",
+          "selector": [
+            "main > .section.loan-calculator-container"
+          ],
+          "style": null,
+          "blocks": [
+            "loan-calculator"
+          ],
+          "defaultContent": []
+        },
+        {
+          "id": "teaser",
+          "name": "savings teaser",
+          "selector": [
+            "main > .section.cards-container:not(.section-has-bg)"
+          ],
+          "style": null,
+          "blocks": [
+            "columns-teaser"
+          ],
+          "defaultContent": []
+        },
+        {
+          "id": "app-banner",
+          "name": "app download banner",
+          "selector": [
+            "main > .section.section-has-bg.cards-container"
+          ],
+          "style": null,
+          "blocks": [
+            "hero-promo"
+          ],
+          "defaultContent": []
+        }
+      ],
+      "pageCleanup": {
+        "https://securfinancial.adobedemosystem.com/en/loans/home-loan": [
+          "#consentModal"
+        ]
+      }
+    }
+  ],
+  "metadata": {
+    "projectType": "da"
+  }
+}

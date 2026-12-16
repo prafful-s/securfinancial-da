@@ -1,0 +1,99 @@
+/* Cards Account: boxed account cards (source: securbank product-card, stacked + bordered) */
+.cards-account {
+  color: rgb(19 19 19);
+}
+
+.cards-account .cards-account-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+  align-items: center;
+  margin: 0;
+  padding: 20px 0;
+  list-style: none;
+}
+
+.cards-account .cards-account-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--light-color, #dcdcdc);
+  border-radius: var(--border-radius-base, 4px);
+  background-color: var(--background-color, #fff);
+  box-shadow: rgb(0 0 0 / 6.3%) 0 3px 20px 0;
+}
+
+.cards-account .cards-account-card-image picture,
+.cards-account .cards-account-card-image img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* flex column: margins do not collapse, so heading/text spacing adds up as in the source */
+.cards-account .cards-account-card-body {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  padding: 20px;
+}
+
+.cards-account .cards-account-card-body h3 {
+  margin: 0 0 8px;
+  padding: 0 0 6.5px;
+  font-family: var(--black-font-family, 'Adobe Clean Black', roboto, roboto-fallback, sans-serif);
+  font-size: 26px;
+  font-weight: 800;
+  line-height: 32.5px;
+  color: rgb(19 19 19);
+}
+
+.cards-account .cards-account-card-body p {
+  margin: 12.8px 0 4px;
+  font-family: var(--body-font-family);
+  font-size: 16px;
+  line-height: 25.6px;
+  color: rgb(19 19 19);
+}
+
+.cards-account .cards-account-card-body ul {
+  margin: 0;
+  padding: 0 0 0 20px;
+  list-style: disc;
+}
+
+.cards-account .cards-account-card-body li {
+  font-family: var(--body-font-family);
+  font-size: 16px;
+  line-height: 25.6px;
+  color: rgb(19 19 19);
+}
+
+/* CTA paragraph (decorated .button-wrapper) */
+.cards-account .cards-account-card-body p:has(> a.button) {
+  margin: 22.4px 0 12px;
+}
+
+@media (width >= 600px) {
+  .cards-account .cards-account-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (width >= 900px) {
+  main > .section > .cards-account-wrapper {
+    max-width: 1264px;
+  }
+
+  /*
+   * Source: three 33% columns with a 24px gap, each holding a 75%-wide card centred in it
+   * (cards 296px wide at 50 / 470 / 890px in a 1200px row). Expressed as proportions of the
+   * row so it scales without the source's horizontal overflow.
+   */
+  .cards-account .cards-account-list {
+    grid-template-columns: repeat(3, 25.739%);
+    column-gap: 10.783%;
+    padding-left: 4.1667%;
+  }
+}

@@ -16,6 +16,10 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  overflow: hidden;
+
+  /* keep the z-index:-1 background picture inside the block's stacking context */
+  isolation: isolate;
 }
 
 /* --------------------------
@@ -33,7 +37,13 @@
   margin: 0 auto;
   color: var(--text-light);
   text-align: center;
+}
+
+/* source: only h1/h2 use the display face; body copy keeps the body font */
+.hero h1,
+.hero h2 {
   font-family: var(--black-font-family);
+  padding: 0;
 }
 
 /* Special underline (only for h1 by default) */
@@ -345,7 +355,11 @@ picture {
 --------------------------- */
 @media (width >= 900px) {
   .hero { padding: 40px 32px; }
-  .hero-wrapper a.button { padding: 14px 28px; font-size: 18px; }
+
+  .hero-wrapper a.button {
+    padding: 14px 28px;
+    font-size: 18px;
+  }
 }
 
 @media (width < 1024px) {
@@ -517,4 +531,98 @@ picture {
 
 .hero.block.overlay .button-container.cta-link a.button::after  ,.hero.image-background-text-left .button-container.cta-link a.button::after,.hero.image-background-text-right .button-container.cta-link a.button::after  {
   color: var(--text-light);
+}
+
+/* --------------------------
+   SecurFinancial theme
+   (source body.securbank-theme hero overrides)
+--------------------------- */
+.hero h1 {
+  font-family: var(--heading-font-family);
+  font-size: 48px;
+  line-height: 1.5;
+}
+
+.hero h2 {
+  font-size: 39px;
+  line-height: 1.5;
+}
+
+.hero h6,
+.hero p strong {
+  padding: 0;
+  font-family: var(--black-font-family);
+  font-size: 48px;
+  line-height: 1.5;
+  font-weight: 800;
+}
+
+/*
+ * Height: the source sets min-height per hero instance (inline style:
+ * 350px on /en/accounts, 600px on the homepage). The block is content-driven
+ * on top of a 350px floor; author the `tall` variant for the 600px hero.
+ */
+.hero.image-background-text-left {
+  min-height: 350px;
+}
+
+.hero.image-background-text-left.tall {
+  min-height: 600px;
+}
+
+.hero.image-background-text-left > div {
+  max-width: 800px;
+}
+
+.hero.image-background-text-left > div:nth-child(2) {
+  margin-left: 15%;
+}
+
+.hero.image-background-text-left h1,
+.hero.image-background-text-left h2,
+.hero.image-background-text-left h3,
+.hero.image-background-text-left h4,
+.hero.image-background-text-left h5,
+.hero.image-background-text-left h6,
+.hero.image-background-text-left p {
+  margin: 0;
+}
+
+/* source hero--text-overlay-off: no translucent box behind the text, dimmed image instead */
+.hero.text-overlay-off div:nth-child(2) {
+  background: transparent;
+}
+
+.hero.text-overlay-off picture {
+  filter: brightness(0.65);
+}
+
+/* CTA on the dark image: translucent white pill on hover (source .hero-wrapper .cta-button) */
+main .hero a.button.primary:hover,
+main .hero a.button.primary:focus-visible {
+  background-color: rgb(255 255 255 / 10%);
+  border-color: var(--text-light);
+  color: var(--text-light);
+  box-shadow: 0 4px 8px rgb(0 0 0 / 30%);
+}
+
+main .hero a.button.primary:hover::after,
+main .hero a.button.primary:focus-visible::after {
+  color: var(--text-light);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  main .hero a.button.primary:hover,
+  main .hero a.button.primary:focus-visible,
+  main .hero a.button.primary:hover::after,
+  main .hero a.button.primary:focus-visible::after {
+    transform: none;
+  }
+}
+
+@media (width < 768px) {
+  /* source keeps the 15% indent on phones and clips the text; drop it here */
+  .hero.image-background-text-left > div:nth-child(2) {
+    margin-left: 0;
+  }
 }

@@ -1,0 +1,207 @@
+/* Hero Promo: full-bleed promo banner (source .section-has-bg .product-card side-by-side) */
+
+/* the banner bleeds edge to edge (source block 100% wide) */
+main > .section > .hero-promo-wrapper {
+  max-width: 100%;
+  padding: 0;
+}
+
+.hero-promo {
+  position: relative;
+  overflow: hidden;
+  padding: 12px 0;
+}
+
+.hero-promo .hero-promo-background {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+
+.hero-promo .hero-promo-background picture,
+.hero-promo .hero-promo-background img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.hero-promo .hero-promo-inner {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+.hero-promo .hero-promo-content {
+  min-width: 0;
+
+  /* source: 35px between the CTA and the banner edge */
+  padding-bottom: 35px;
+  color: var(--brand-light-text-color, #fff);
+}
+
+/* mobile: product image sits on top, right-aligned (source 131 x 74 at the right edge) */
+.hero-promo .hero-promo-media {
+  order: -1;
+  justify-self: end;
+  width: 131px;
+  min-width: 0;
+}
+
+.hero-promo.image-left .hero-promo-media {
+  justify-self: start;
+}
+
+.hero-promo .hero-promo-media picture,
+.hero-promo .hero-promo-media img {
+  display: block;
+  width: 100%;
+}
+
+.hero-promo .hero-promo-media img {
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: contain;
+}
+
+/* typography (source: white text on the dark patterned background) */
+.hero-promo .hero-promo-content :is(h1, h2, h3, h4, h5, h6) {
+  /* bottom margin collapses with the paragraph's 12.8px top margin: source puts the
+     description 8px below the heading (no sibling adjacency, so it holds in DA quick-edit) */
+  margin: 0 0 20.8px;
+  padding: 0 0 9px;
+  font-family: var(--brand-display-font-family, 'Adobe Clean Black', roboto, roboto-fallback, sans-serif);
+  font-size: var(--brand-heading-font-size-xl, 36px);
+  font-weight: 800;
+  line-height: 45px;
+  color: var(--brand-light-text-color, #fff);
+}
+
+.hero-promo .hero-promo-content p {
+  margin: 12.8px 0 4px;
+  font-family: var(--brand-body-font-family, 'Adobe Clean', roboto, roboto-fallback, sans-serif);
+  font-size: 16px;
+  line-height: 25.6px;
+  color: var(--brand-light-text-color, #fff);
+}
+
+
+/* bullet list: 20px inset, teal markers (global li::marker) */
+.hero-promo .hero-promo-content ul {
+  margin: 0;
+  padding: 0 0 0 20px;
+  list-style: disc;
+}
+
+.hero-promo .hero-promo-content li {
+  font-size: 16px;
+  line-height: 25.6px;
+  color: var(--brand-light-text-color, #fff);
+}
+
+/* CTA: global primary pill; source places it 22px below the list */
+.hero-promo .hero-promo-content p.button-wrapper {
+  margin: 22px 0 0;
+  line-height: 0;
+}
+
+@media (width >= 900px) {
+  .hero-promo {
+    padding: 24px 0;
+  }
+
+  /* source: 1200px container, 32px gutters, two 568px columns each inset 24px */
+  .hero-promo .hero-promo-inner {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0;
+    padding: 0 32px;
+  }
+
+  .hero-promo .hero-promo-content {
+    padding: 24px 0 36px 24px;
+  }
+
+  .hero-promo .hero-promo-media {
+    order: 0;
+    justify-self: stretch;
+    width: auto;
+    padding-left: 24px;
+  }
+
+  .hero-promo.hero-promo-no-media .hero-promo-inner {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .hero-promo.image-left .hero-promo-media {
+    order: -1;
+    justify-self: stretch;
+  }
+}
+
+/*
+ * image-left look: app-download banner (source .section-has-bg .cards li.image-left.transparant-bg).
+ * Scoped to banners without a CTA link so image-left product-card banners (heading, text,
+ * "Apply Now") keep the default look above.
+ */
+.hero-promo.image-left:not(:has(.hero-promo-content a)) .hero-promo-media {
+  justify-self: stretch;
+  width: auto;
+
+  /* source: 327 x 184 image, 25px below the banner padding */
+  padding-top: 25px;
+}
+
+.hero-promo.image-left:not(:has(.hero-promo-content a)) .hero-promo-content {
+  padding: 43px 20px 38px;
+}
+
+.hero-promo.image-left:not(:has(.hero-promo-content a)) .hero-promo-content :is(h1, h2, h3, h4, h5, h6) {
+  padding: 0;
+  font-family: var(--brand-heading-font-family, 'Adobe Clean Bold', roboto-condensed, roboto-condensed-fallback, sans-serif);
+  font-weight: 700;
+  line-height: 54px;
+}
+
+.hero-promo.image-left:not(:has(.hero-promo-content a)) .hero-promo-content ul {
+  margin-top: 12px;
+  padding-left: 15px;
+  list-style: none;
+}
+
+@media (width >= 900px) {
+  .hero-promo.image-left:not(:has(.hero-promo-content a)) .hero-promo-media {
+    padding: 10px 0 0;
+  }
+
+  /* source: 568 x 255 contained phone + store badges image */
+  .hero-promo.image-left:not(:has(.hero-promo-content a)) .hero-promo-media img {
+    height: 255px;
+    aspect-ratio: auto;
+  }
+
+  .hero-promo.image-left:not(:has(.hero-promo-content a)) .hero-promo-content {
+    padding: 50px 62px 25px 40px;
+  }
+
+  .hero-promo.image-left:not(:has(.hero-promo-content a)) .hero-promo-content ul {
+    margin-top: 22px;
+  }
+
+  .hero-promo.image-left:not(:has(.hero-promo-content a)) .hero-promo-content li {
+    font-size: 18px;
+    line-height: 28.8px;
+  }
+}
+
+/* the global image shine (main picture:hover::before) stays still for reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .hero-promo picture:hover::before {
+    animation: none;
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "variantName": "columns-product",
+  "baseBlock": "columns",
+  "canonicalModel": "standalone",
+  "visualCharacteristics": {
+    "colorScheme": "light",
+    "density": "dense",
+    "hasGrid": true,
+    "imagePattern": "noimg",
+    "structure": "list + image + heading + text + link",
+    "purpose": "side-by-side product columns (card image, product name, tagline, benefit list, CTA) and the key-facts strip (bold label over value)"
+  },
+  "contentPattern": {
+    "structure": "a standard columns table: each row is a set of columns, all rows with the same number of cells. A cell holds an optional image, heading, text, bullet list and CTA link (bold for a button); an image inside a text cell is shown above the text. A cell holding only an image becomes an image column beside the text cell (single product row). For the key-facts strip each cell is a bold label paragraph followed by the value",
+    "rows": [
+      ["(card image) / ### SecurFinancial GOLD / Free withdrawal all over the world. / - No annual fee for 3 transactions ... / **[Learn More](/en/credit-cards/credit-card-gold)**", "(card image) / ### SecurFinancial PREMIUM / ..."],
+      ["**Introductory APR** / 0% for 15 billing cycles", "**Standard APR** / 13.99% - 23.99% variable", "**Annual Fee** / $0", "**Balance Transfer Fee** / 3% of each transaction (min $10)"]
+    ]
+  },
+  "options": [
+    {
+      "class": "dark",
+      "label": "Dark"
+    }
+  ],
+  "memberVariantIds": [
+    "v_73851f3434c6",
+    "v_8996e504beab"
+  ],
+  "usage": "Credit cards landing (/en/credit-cards) GOLD / PREMIUM product pair; credit card detail pages (/en/credit-cards/credit-card-basic, -gold, -premium) key-facts strip (default) and the single product row with card image beside the text and Apply Now (dark).",
+  "reuseGuidance": "Use for product or fact columns. For boxed account cards without images use cards-account; for an image + text teaser use columns-teaser. The dark option is a colour-scheme hook only (custom properties --columns-product-dark-background / --columns-product-dark-text); the design pass sets the actual colours."
+}

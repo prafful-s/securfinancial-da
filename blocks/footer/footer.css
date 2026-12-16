@@ -1,60 +1,112 @@
+/* mobile-first: base rules are the source layout below 768px */
 footer {
-  background-color: var(--dark-color);
-  font-size: var(--body-font-size-xs);
-  font-family: var(--light-font-family);
-  background-color: var(--dark-color-opacity);
-  background-color: #000;
+  --footer-background-color: #fff;
+  --footer-text-color: #000;
+  --footer-link-hover-color: #0296a6;
+
   width: 100%;
-  z-index: 2;
-  color: #ffffff;
   position: relative;
-  -webkit-transform: translateZ(0);
-  transform: translateZ(0);
+  z-index: 2;
+  background-color: var(--footer-background-color);
+  color: var(--footer-text-color);
+  font-family: var(--light-font-family);
+  font-size: var(--body-font-size-xs);
+  line-height: 1.6;
 }
 
 footer .footer > div {
-  margin: auto;
-  max-width: 1200px;
+  box-sizing: border-box;
+  max-width: 1260px;
+  margin: 0 auto;
   padding: 40px 24px 24px;
+}
+
+/* source keeps the two-column 40/60 row at every width */
+footer .footer .footer-row {
+  display: flex;
+  flex-flow: row;
+  gap: 24px;
+}
+
+footer .footer .footer-content {
+  box-sizing: border-box;
+  display: flex;
+  flex: 0 0 40%;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 40%;
+  padding: 20px 4%;
+}
+
+footer .footer .footer-links {
+  box-sizing: border-box;
+  flex: 0 0 60%;
+  max-width: 60%;
 }
 
 footer .footer p {
   margin: 0;
-  margin-bottom: 12px;
+  color: var(--footer-text-color);
 }
 
-footer .footer ul {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 16px;
-}
-
-footer .footer ul li {
-  display: inline-flex;
-  align-items: center;
-}
-
-footer .footer img {
+/* source: 20px image margin + inline baseline descent of the logo paragraph */
+footer .footer .footer-logo img {
+  display: block;
   width: 100px;
   height: auto;
-  margin-bottom: 20px;
+  margin-bottom: calc(20px + 0.45em);
 }
 
-footer .footer a {
-  color: #ffffff;
+footer .footer .footer-links ul {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+footer .footer .footer-links li {
+  margin: 0;
+}
+
+footer .footer .footer-links a {
+  display: block;
+  padding: 10px;
+  color: var(--footer-text-color);
+  font-family: var(--heading-font-family);
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 20px;
   text-decoration: none;
 }
 
-footer .footer a:hover {
-  color: var(--main-accent-color);
+footer .footer .footer-links a::after {
+  display: none;
+}
+
+footer .footer .footer-links a:hover {
+  color: var(--footer-link-hover-color);
+  text-decoration: none;
+}
+
+/* breakpoint-exception: source columns block widens the brand column inset from 4% to 5% at 768px */
+@media (width >= 768px) {
+  footer .footer .footer-content {
+    padding: 20px 5%;
+  }
 }
 
 @media (width >= 900px) {
   footer .footer > div {
     padding: 50px 32px;
+  }
+}
+
+/* breakpoint-exception: source columns block drops the brand column inset at 1024px */
+@media (width >= 1024px) {
+  footer .footer .footer-content {
+    padding: 0;
   }
 }

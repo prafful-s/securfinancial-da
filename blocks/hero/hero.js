@@ -1,9 +1,12 @@
 export default function decorate(block) {
-  // Get the enable underline setting from the block content (3rd div)
-  const enableUnderline = block.querySelector(':scope div:nth-child(3) > div')?.textContent?.trim() || 'true';
+  // Get the enable underline setting from the block content (3rd div).
+  // Default 'false': the source site's heroes all use removeunderline.
+  const enableUnderline = block.querySelector(':scope div:nth-child(3) > div')?.textContent?.trim() || 'false';
 
-  // Get the layout Style from the block content (4th div)
-  const layoutStyle = block.querySelector(':scope div:nth-child(4) > div')?.textContent?.trim() || 'overlay';
+  // Get the layout Style from the block content (4th div).
+  // Default to the source site's hero layout (text left over a full-bleed image)
+  // when no config rows are authored; authored values are still honoured.
+  const layoutStyle = block.querySelector(':scope div:nth-child(4) > div')?.textContent?.trim() || 'image-background-text-left';
 
   // Get the CTA style from the block content (5th div)
   const ctaStyle = block.querySelector(':scope div:nth-child(5) > div')?.textContent?.trim() || 'default';

@@ -1,0 +1,44 @@
+/*
+ * SecurFinancial brand tokens
+ * Extracted from https://securfinancial.adobedemosystem.com/ (body.securbank-theme)
+ * See migration-work/brand.json for the raw extraction.
+ */
+
+:root {
+  /* fonts (self-hosted Adobe Clean, see styles/fonts.css) */
+  --brand-body-font-family: 'Adobe Clean', roboto, roboto-fallback, sans-serif;
+  --brand-heading-font-family: 'Adobe Clean Bold', roboto-condensed, roboto-condensed-fallback, sans-serif;
+  --brand-display-font-family: 'Adobe Clean Black', roboto, roboto-fallback, sans-serif;
+
+  /* heading sizes: the source pins h1/h2 at every viewport */
+  --brand-heading-font-size-xxl: 39px;
+  --brand-heading-font-size-xl: 36px;
+  --brand-heading-line-height: 1.5;
+
+  /* colours */
+  --brand-background-color: #fff;
+  --brand-text-color: #131313;
+  --brand-dark-color: #131313;
+  --brand-light-color: #dcdcdc;
+  --brand-light-text-color: #fff;
+  --brand-link-color: #131313;
+  --brand-link-hover-color: #038f9e;
+  --brand-theme-color: #0296a6;
+  --brand-theme-hover-color: #027a88;
+  --brand-button-light-color: #cbe6f0;
+  --brand-button-light-text-color: #1a232f;
+
+  /* form fields */
+  --brand-field-text-color: #666;
+  --brand-field-border-color: #d1d5db;
+  --brand-field-label-color: #374151;
+  --brand-field-radius: 8px;
+
+  /* buttons */
+  --brand-button-radius: 30px;
+
+  /* spacing */
+  --brand-section-spacing: 40px;
+  --brand-content-max-width: 1200px;
+  --brand-nav-height: 142px;
+}

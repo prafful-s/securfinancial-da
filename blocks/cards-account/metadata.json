@@ -1,0 +1,27 @@
+{
+  "variantName": "cards-account",
+  "baseBlock": "cards",
+  "canonicalModel": "standalone",
+  "visualCharacteristics": {
+    "colorScheme": "light",
+    "density": "dense",
+    "hasGrid": true,
+    "imagePattern": "noimg",
+    "structure": "list + heading + text + link",
+    "purpose": "row of boxed account cards with title, tagline, benefits bullet list and an Open Account button, no images"
+  },
+  "contentPattern": {
+    "structure": "one row per card with one cell: heading, tagline paragraph, bullet list of benefits and a CTA link (bold for a button). An optional second cell holding only an image is shown at the top of the card. Cards lay out 1 / 2 / 3 per row on mobile / tablet / desktop with the CTAs aligned at the bottom",
+    "rows": [
+      ["### Checking Account / Easy, anytime access. / - Convenient ways to pay - 24/7 security - Smart money management tools - Fraud protection / **[Open Account](/en/accounts/new-account)**"],
+      ["### Savings Account / Everyday savings. / - Tiered savings ... / **[Open Account](/en/accounts/new-account)**"],
+      ["### Retirement Account / Long-term savings account / - Tax advantages ... / **[Open Account](/en/accounts/new-account)**"]
+    ]
+  },
+  "options": [],
+  "memberVariantIds": [
+    "v_73851f3434c6-1"
+  ],
+  "usage": "Accounts landing (/en/accounts): Checking, Savings and Retirement account cards.",
+  "reuseGuidance": "Use for text-only product or plan cards with a benefits list. For product columns with a card image use columns-product."
+}
